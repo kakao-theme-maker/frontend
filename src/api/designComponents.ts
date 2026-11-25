@@ -16,3 +16,11 @@ export const createDesignComponent = (image: File, isPublic = false) =>
 // 이미지 종류 전체 조회
 export const getComponentTypes = () =>
   api.get<ComponentType[]>('/api/component-types').then((r) => r.data)
+
+// 디자인 컴포넌트 비활성화(삭제) - 글 올리기 실패 시 방금 업로드한 이미지를 정리할 때 사용
+export const deleteDesignComponent = (id: number) =>
+  api.delete<void>(`/api/design-components/${id}`).then((r) => r.data)
+
+// 디자인 컴포넌트 한 건 조회 (활성 컴포넌트만, 비활성이면 404)
+export const getDesignComponent = (id: number) =>
+  api.get<DesignComponent>(`/api/design-components/${id}`).then((r) => r.data)

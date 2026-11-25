@@ -13,6 +13,7 @@ import MyPage from "@/pages/MyPage";
 import Manage from "@/pages/theme/Manage";
 import Write from "@/pages/community/Write";
 import Detail from "@/pages/community/Detail";
+import AssetDetail from "@/pages/community/AssetDetail";
 import Login from "@/pages/Login";
 import RequireAuth from "@/components/auth/RequireAuth";
 import RequireAuthOrGuest from "@/components/auth/RequireAuthOrGuest";
@@ -26,6 +27,7 @@ export default function AppRoutes() {
         <Route path="/login" element={<Login />} />
 
         <Route path="/community" element={<Community />} />
+        <Route path="/community/assets/:postId" element={<AssetDetail />} />
         <Route path="/community/:postId" element={<Detail />} />
 
         <Route element={<RequireAuth />}>
