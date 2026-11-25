@@ -71,6 +71,8 @@ export default function Write() {
         title: postInfo.title.trim(),
         content: postInfo.content.trim(),
         themeComponentId: selectedThemeId,
+        // 보내지 않으면 서버가 비공개(false)로 저장하므로 커뮤니티에는 공개로 올림
+        publicFlag: true,
       },
       // 작성한 게시글 상세 페이지로 이동
       { onSuccess: (post) => navigate(`/community/${post.postId}`) },

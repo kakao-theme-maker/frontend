@@ -1,5 +1,14 @@
 // src/api/auth.ts
 import { api } from './client'
+import type { LocalLoginRequest, SignUpRequest, UserAuthResponse } from './types'
+
+// 이메일/비밀번호 로그인 (토큰은 쿠키로 내려옴)
+export const signInLocal = (body: LocalLoginRequest) =>
+  api.post<UserAuthResponse>('/api/auth/local/sign-in', body).then((r) => r.data)
+
+// 이메일/비밀번호 회원가입 (게스트 상태면 같은 사용자가 회원으로 승격됨, 이미 있는 이메일이면 409)
+export const signUpLocal = (body: SignUpRequest) =>
+  api.post<string>('/api/auth/local/sign-up', body).then((r) => r.data)
 
 // 로그아웃 요청
 export const signOut = () =>

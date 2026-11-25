@@ -15,7 +15,7 @@ export const getThemeBoards = themeBoardApi.list
 // 테마 게시글 상세 조회 (팔로우 여부 포함)
 export const getThemeBoard = themeBoardApi.detail
 
-// 테마 게시글 작성 (multipart: board_info + preview_image)
+// 테마 게시글 작성 (multipart: boardInfo + previewImage)
 export const createThemeBoard = themeBoardApi.create
 
 // 테마 게시글 삭제 (내가 쓴 글만)

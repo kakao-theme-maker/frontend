@@ -15,8 +15,7 @@ export function toUserProfile(me: UserResponse): UserProfile {
   };
 }
 
-// 게스트 사용자 여부 (임시 기준: 게스트는 /api/users/me가 200으로 오지만 이메일이 없음)
-// 백엔드가 role 같은 필드를 내려주면 그 값으로 교체할 것
+// 게스트 사용자 여부 (서버 role 기준, 게스트도 이메일이 '{publicUserId}@guest.com'으로 채워져 있어서 이메일 유무로는 구분 불가)
 export function isGuestUser(me?: UserResponse | null): boolean {
-  return !!me && !me.userEmail;
+  return me?.role === "GUEST";
 }

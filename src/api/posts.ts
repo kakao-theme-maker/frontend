@@ -14,13 +14,13 @@ export const bookmarkPost = (postId: number) =>
 export const unbookmarkPost = (postId: number) =>
   api.delete<void>(`/api/bookmarks/posts/${postId}`).then((r) => r.data)
 
-// 댓글 목록 조회 / 작성 / 삭제
+// 댓글 목록 조회 / 작성 / 삭제 (삭제는 204, 본문 없음)
 export const getPostComments = (postId: number, params?: PageParams) =>
   api.get<CommentResponse[]>(`/api/posts/${postId}/comments`, { params }).then((r) => r.data)
 export const createPostComment = (postId: number, body: CommentCreate) =>
   api.post<CommentResponse>(`/api/posts/${postId}/comments`, body).then((r) => r.data)
 export const deletePostComment = (commentId: number) =>
-  api.delete<CommentResponse>(`/api/posts/comments/${commentId}`).then((r) => r.data)
+  api.delete<void>(`/api/posts/comments/${commentId}`).then((r) => r.data)
 
 // 댓글 수정
 export const updatePostComment = (commentId: number, content: string) =>

@@ -14,5 +14,5 @@ export const getDesignBoards = designBoardApi.list
 // 디자인 게시글 상세 조회
 export const getDesignBoard = designBoardApi.detail
 
-// 디자인 게시글 작성 (multipart: board_info + preview_image)
+// 디자인 게시글 작성 (multipart: boardInfo + previewImage)
 export const createDesignBoard = designBoardApi.create

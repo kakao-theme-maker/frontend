@@ -11,12 +11,12 @@ export const createBoardApi = <TParams, TPreview, TDetail, TCreate>(basePath: st
   detail: (postId: number) =>
     api.get<TDetail>(`${basePath}/${postId}`).then((r) => r.data),
 
-  // 게시글 작성 (multipart: board_info + preview_image)
+  // 게시글 작성 (multipart: boardInfo + previewImage)
   create: (boardInfo: TCreate, previewImage?: File | null) =>
     api
       .post<TDetail>(
         basePath,
-        buildFormData({ key: 'board_info', value: boardInfo }, { key: 'preview_image', value: previewImage }),
+        buildFormData({ key: 'boardInfo', value: boardInfo }, { key: 'previewImage', value: previewImage }),
       )
       .then((r) => r.data),
 })

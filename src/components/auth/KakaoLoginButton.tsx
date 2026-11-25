@@ -11,7 +11,7 @@ export default function KakaoLoginButton() {
 
   return (
     <a
-      href={`https://theme-maker-test.kro.kr/oauth2/authorization/kakao?redirect=http://localhost:5173`}
+      href={loginUrl}
       className="flex w-full items-center justify-center gap-3 rounded-full bg-[#FEE500] px-5 py-3 text-base font-bold text-black transition-colors hover:bg-[#F5DC00]"
     >
       <MessageCircle size={20} fill="currentColor" aria-hidden="true" />

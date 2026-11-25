@@ -8,7 +8,7 @@ import HomeHeader from "@/components/home/HomeHeader";
 import ThemeCard from "@/components/home/ThemeCard";
 import ThemeSection from "@/components/home/ThemeSection";
 import { CREATE_THEME_PATH, OTHERS_THEMES_SECTION } from "@/config/home";
-import useMe from "@/hooks/useMe";
+import useMe, { useMember } from "@/hooks/useMe";
 import { useAllThemes, useMyThemes } from "@/hooks/useThemes";
 
 const RECENT_THEMES_COUNT = 8;
@@ -77,7 +77,7 @@ function MemberHome() {
 
 // 홈 화면 페이지 (로그인 여부에 따라 화면 분기)
 export default function Home() {
-  const { data: me, isLoading } = useMe();
+  const { data: me, isLoading } = useMember();
 
   if (isLoading) {
     return (

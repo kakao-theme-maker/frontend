@@ -3,13 +3,13 @@ import { isAxiosError } from "axios";
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import PageContainer from "@/components/common/PageContainer";
 import QueryStatus from "@/components/common/QueryStatus";
-import useMe from "@/hooks/useMe";
+import { useMember } from "@/hooks/useMe";
 
 const UNAUTHORIZED_STATUS = [401, 403];
 
 // 로그인이 필요한 라우트 가드 (비로그인이면 로그인 페이지로 보내고, 로그인 후 원래 주소로 돌아오도록 저장)
 export default function RequireAuth() {
-  const { data: me, isLoading, isError, error } = useMe();
+  const { data: me, isLoading, isError, error } = useMember();
   const { pathname, search } = useLocation();
 
   if (isLoading) {

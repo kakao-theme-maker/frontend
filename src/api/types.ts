@@ -7,6 +7,8 @@ export interface PageParams {
   sort?: string[]
 }
 
+export type UserRole = 'GUEST' | 'USER' | 'ADMIN'
+
 // 내 정보 (GET /api/users/me, 스웨거 UserResponseDto - camelCase)
 export interface UserResponse {
   userEmail: string
@@ -21,6 +23,8 @@ export interface UserResponse {
   uploads: number
   gender: 'male' | 'female'
   birth: string
+  // 서버가 내려주는 권한 (게스트도 /api/users/me가 200으로 오므로 이 값으로 구분)
+  role: UserRole
 }
 
 // 일부 사용자 API가 감싸서 내려주는 공통 응답 (CustomResponseUserResponseDto 등)
@@ -151,10 +155,10 @@ export interface ThemeDownloadResponse {
   downloadUrl: string
 }
 
-export interface TagCreate { tag_name: string }
+export interface TagCreate { tagName: string }
 export interface TagResponse { tagId: number; tagName: string }
 
-// 테마 게시글 목록 정렬 기준 (스웨거 sort_type)
+// 테마 게시글 목록 정렬 기준 (테마 게시글 목록은 sort_type, 디자인 게시글 목록은 sortType 파라미터)
 export type BoardSortType = 'CREATED_ASC' | 'CREATED_DESC' | 'PREFER_ASC' | 'PREFER_DESC'
 
 // 테마 게시글 목록 조회 파라미터 (정렬은 sort가 아니라 sort_type 사용)
@@ -165,12 +169,14 @@ export interface BoardListParams {
   sort_type?: BoardSortType
 }
 
+// 테마 게시글 작성 요청 (multipart의 boardInfo part, 서버 DTO와 같은 camelCase)
+// publicFlag를 보내지 않으면 서버가 false(비공개)로 저장한다.
 export interface ThemeBoardCreate {
   title: string
   content: string
-  themeComponentId?: number
-  post_tags?: TagCreate[]
-  public_flag?: boolean
+  themeComponentId: number
+  postTags?: TagCreate[]
+  publicFlag?: boolean
 }
 // 테마 게시글 목록 항목 (스웨거 ThemeBoardPreviewDto - camelCase)
 export interface ThemeBoardPreview {
@@ -233,3 +239,63 @@ export interface ThemeBoardDetail {
   following: boolean
   profileImage: string
 }
+
+// ---- 디자인 에셋 게시글 (서버 DesignBoardDto와 동일, camelCase) ----
+export interface DesignComponentMapping {
+  designComponentId: number
+  typeCodes: string[]
+}
+export interface BoardComponentType {
+  componentTypeId: number
+  typeCode: string
+  name: string
+}
+// 디자인 게시글 목록 조회 파라미터 (정렬은 sort_type이 아니라 sortType, 서버 기준)
+export interface DesignBoardListParams {
+  page?: number
+  size?: number
+  keyword?: string
+  typeCode?: string
+  sortType?: BoardSortType
+}
+// 디자인 게시글 작성 요청 (multipart의 boardInfo part)
+export interface DesignBoardCreate {
+  title: string
+  content: string
+  designComponentMappings: DesignComponentMapping[]
+  publicFlag?: boolean
+  postTags?: TagCreate[]
+}
+export interface DesignBoardPreview {
+  postId: number
+  title: string
+  previewImageUrl: string
+  userEmail: string
+  createdAt: string
+  prefers: number
+  componentTypes: BoardComponentType[]
+}
+export interface DesignBoardDetail {
+  postId: number
+  title: string
+  content: string
+  userEmail: string
+  userName: string
+  createdAt: string
+  previewImageUrl: string[]
+  prefers: number
+  comments: number
+  tags: TagResponse[]
+  liked: boolean
+  bookmarked: boolean
+  following: boolean
+  profileImage: string
+  componentTypes: BoardComponentType[]
+  designComponentMappings: DesignComponentMapping[]
+}
+
+// ---- 로컬 인증 (서버 UserAuthController) ----
+export interface LocalLoginRequest { email: string; password: string }
+export interface SignUpRequest { email: string; password: string }
+// 토큰은 httpOnly 쿠키로도 내려오므로 프론트에서 따로 저장하지 않는다
+export interface UserAuthResponse { accessToken: string; refreshToken: string }

@@ -5,11 +5,11 @@ import PageContainer from "@/components/common/PageContainer";
 import QueryStatus from "@/components/common/QueryStatus";
 import { kakaoLogin } from "@/config/auth";
 import { useRedirectPath } from "@/hooks/useLogin";
-import useMe from "@/hooks/useMe";
+import { useMember } from "@/hooks/useMe";
 
 // 로그인 페이지 (화면 없이 바로 카카오 로그인으로 이동)
 export default function Login() {
-  const { data: me, isLoading } = useMe();
+  const { data: me, isLoading } = useMember();
   const redirectPath = useRedirectPath();
 
   useEffect(() => {

@@ -5,21 +5,22 @@ import { createGuestToken, signOut } from "@/api/auth";
 import type { UserProfileUpdateRequest } from "@/api/types";
 import { changePassword, updateUserProfile, updateUserProfileImage } from "@/api/users";
 
-// 로그아웃 훅 (성공 시 캐시를 비우고 홈으로 이동)
+// 로그아웃 훅 (성공 시 게스트로 전환하고 캐시를 비운 뒤 홈으로 이동)
 export function useLogout() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   return useMutation({
     mutationFn: signOut,
-    // 로그인 상태 캐시 제거 후 홈으로 이동
+    // 게스트 토큰을 먼저 발급받은 뒤 캐시를 비우고 홈으로 이동
+    // (순서가 반대면 캐시를 비우는 순간 /api/users/me가 쿠키 없이 재요청되어 401이 캐시에 남고, 게스트로 인식되지 않음)
     onSuccess: async () => {
-      queryClient.clear();
       try {
         await createGuestToken(); // 로그아웃 → 게스트 전환
       } catch {
         // 발급 실패해도 로그아웃 자체는 유지 (테마 제작 진입 시 가드가 재시도)
       }
+      queryClient.clear();
       navigate("/");
     },
   });

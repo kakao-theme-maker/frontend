@@ -4,7 +4,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import Avatar from "@/components/common/Avatar";
 import { kakaoLogin } from "@/config/auth";
-import useMe from "@/hooks/useMe";
+import { useMember } from "@/hooks/useMe";
 import logo from "@/assets/logo.svg";
 import NavButton from "./NavButton";
 
@@ -28,7 +28,7 @@ const GUEST_NAV_ITEMS = NAV_ITEMS.slice(0, 3);
 // - 비로그인: 홈화면/커뮤니티/테마만들기 + 로그인 링크
 // - 로그인: 데스크톱(md 이상)은 가로 메뉴, 모바일은 햄버거 메뉴(드롭다운)
 export default function Nav() {
-  const { data: me, isLoading } = useMe();
+  const { data: me, isLoading } = useMember();
   const { pathname, search } = useLocation();
   const [open, setOpen] = useState(false);
 
