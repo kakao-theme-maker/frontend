@@ -14,7 +14,7 @@ type ColorChipProps = {
 // 브라우저 스포이드(EyeDropper API) - Chromium 계열에서만 지원
 type EyeDropperConstructor = new () => { open: () => Promise<{ sRGBHex: string }> };
 const getEyeDropper = () =>
-  (window as unknown as { EyeDropper?: EyeDropperConstructor }).EyeDropper;
+  (window as Window & { EyeDropper?: EyeDropperConstructor }).EyeDropper;
 
 // 투명도가 보이도록 체크무늬 위에 색을 올리는 배경
 const checkerBackground = (color: string) => ({
@@ -100,7 +100,7 @@ export default function ColorChip({
                   min={0}
                   max={100}
                   value={alpha}
-                  onChange={(e) => handleAlphaChange(e.target.value)}
+                  onChange={(event) => handleAlphaChange(event.target.value)}
                   className="w-16 rounded border px-2 py-1"
                 />
                 %

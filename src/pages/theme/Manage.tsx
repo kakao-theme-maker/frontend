@@ -114,7 +114,13 @@ export default function Manage() {
 
   const { pageItems: visible, currentPage, totalPages } = paginate(sorted, page, PAGE_SIZE);
 
-  const query = tab === "내 테마" ? myThemes : tab === "내 게시글" ? myPosts : preferredPosts;
+  // 현재 탭의 로딩/에러 상태
+  let query: { isLoading: boolean; isError: boolean } = preferredPosts;
+  if (tab === "내 테마") {
+    query = myThemes;
+  } else if (tab === "내 게시글") {
+    query = myPosts;
+  }
 
   // 탭 변경 시 첫 페이지로
   const handleTabChange = (next: Tab) => {

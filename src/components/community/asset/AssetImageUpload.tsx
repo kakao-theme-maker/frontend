@@ -16,9 +16,9 @@ export default function AssetImageUpload({ value, onChange, onRemove, alt, size 
   const compact = size !== undefined;
 
   // 선택한 PNG 파일을 미리보기 URL과 함께 전달
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
 
     if (file.type !== "image/png" || file.size === 0) {
@@ -29,9 +29,9 @@ export default function AssetImageUpload({ value, onChange, onRemove, alt, size 
   };
 
   // 업로드한 이미지 제거
-  const handleRemove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleRemove = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
     onRemove();
   };
 

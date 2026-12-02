@@ -1,8 +1,8 @@
 // src/utils/bubbleStyle.ts
 // "url 22px 17px" 문자열을 { url, width, height }로 파싱
 export function parseAsset(value: string) {
-  const [url = "", w, h] = value.trim().split(/\s+/);
-  return { url, width: parseInt(w) || 0, height: parseInt(h) || 0 };
+  const [url = "", width, height] = value.trim().split(/\s+/);
+  return { url, width: parseInt(width) || 0, height: parseInt(height) || 0 };
 }
 
 // url, 가로, 세로를 "url 22px 17px" 문자열로 변환
@@ -15,7 +15,7 @@ export function parseEdgeInsets(insets: string) {
   const [top, left, bottom, right] = insets
     .trim()
     .split(/\s+/)
-    .map((v) => parseInt(v) || 0);
+    .map((value) => parseInt(value) || 0);
   return { top, right, bottom, left };
 }
 

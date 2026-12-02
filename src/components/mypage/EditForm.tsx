@@ -12,8 +12,8 @@ interface EditFormProps {
 // 수정 폼 공통 레이아웃 컴포넌트 (입력 필드 + 수정완료 버튼)
 export default function EditForm({ label, canSubmit, onSubmit, children }: EditFormProps) {
   // 제출 가능한 상태일 때만 onSubmit 호출
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (!canSubmit) return;
     onSubmit();
   };

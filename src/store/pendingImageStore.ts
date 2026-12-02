@@ -24,8 +24,12 @@ export const usePendingImageStore = create<PendingImageStore>()((set) => ({
     })),
   markRemoved: (typeCode) =>
     set((state) => {
-      const { [typeCode]: _discarded, ...files } = state.files
-      return { files, removed: state.removed.includes(typeCode) ? state.removed : [...state.removed, typeCode] }
+      // 선택해 둔 파일 버리기
+      const files = { ...state.files }
+      delete files[typeCode]
+      // 이미 제거 예정이면 그대로 두고, 아니면 추가
+      const removed = state.removed.includes(typeCode) ? state.removed : [...state.removed, typeCode]
+      return { files, removed }
     }),
   clear: () => set({ files: {}, removed: [] }),
 }))

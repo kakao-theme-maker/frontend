@@ -35,10 +35,10 @@ export const ASSET_BULLET_COLUMNS = [
 
 // 에셋 게시글에 올릴 수 있는 전체 typeCode
 export const ASSET_TYPE_CODES: readonly string[] = [
-  ...ASSET_SINGLE_SLOTS.map((s) => s.typeCode),
-  ...ASSET_TAB_ICON_COLUMNS.flatMap((c) => [c.base, c.alt]),
-  ...ASSET_BUBBLE_COLUMNS.flatMap((c) => [c.base, c.alt]),
-  ...ASSET_BULLET_COLUMNS.flatMap((c) => [c.base, c.alt]),
+  ...ASSET_SINGLE_SLOTS.map((slot) => slot.typeCode),
+  ...ASSET_TAB_ICON_COLUMNS.flatMap((column) => [column.base, column.alt]),
+  ...ASSET_BUBBLE_COLUMNS.flatMap((column) => [column.base, column.alt]),
+  ...ASSET_BULLET_COLUMNS.flatMap((column) => [column.base, column.alt]),
 ];
 
 // 상세 화면의 카드 그룹 (같은 그룹의 이미지를 한 카드에 묶어서 보여줌)
@@ -61,7 +61,7 @@ export const ASSET_GROUPS: readonly AssetGroup[] = [
   {
     key: "bubble",
     label: "말풍선",
-    typeCodes: ASSET_BUBBLE_COLUMNS.flatMap((c) => [c.base, c.alt]),
+    typeCodes: ASSET_BUBBLE_COLUMNS.flatMap((column) => [column.base, column.alt]),
     columns: 4,
     variant: "stack",
     span: 3,
@@ -70,7 +70,7 @@ export const ASSET_GROUPS: readonly AssetGroup[] = [
     key: "tabIcon",
     label: "탭 아이콘",
     // 윗줄 안눌림, 아랫줄 눌림
-    typeCodes: [...ASSET_TAB_ICON_COLUMNS.map((c) => c.base), ...ASSET_TAB_ICON_COLUMNS.map((c) => c.alt)],
+    typeCodes: [...ASSET_TAB_ICON_COLUMNS.map((column) => column.base), ...ASSET_TAB_ICON_COLUMNS.map((column) => column.alt)],
     columns: 5,
     variant: "stack",
     span: 3,
@@ -79,7 +79,7 @@ export const ASSET_GROUPS: readonly AssetGroup[] = [
     key: "bullet",
     label: "잠금 불릿",
     // 윗줄 입력전, 아랫줄 입력후
-    typeCodes: [...ASSET_BULLET_COLUMNS.map((c) => c.base), ...ASSET_BULLET_COLUMNS.map((c) => c.alt)],
+    typeCodes: [...ASSET_BULLET_COLUMNS.map((column) => column.base), ...ASSET_BULLET_COLUMNS.map((column) => column.alt)],
     columns: 4,
     variant: "stack",
     span: 3,

@@ -17,7 +17,7 @@ export default function FilterGroup({
 }: FilterGroupProps) {
   return (
     <div className="flex items-center gap-4 py-3">
-      <span className="w-28 shrink-0 text-sm font-semibold text-slate-800">
+      <span className="w-24 shrink-0 text-sm font-semibold text-slate-800 sm:w-44">
         {title}
       </span>
       <div className="h-4 w-px bg-slate-300" />

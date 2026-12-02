@@ -63,7 +63,7 @@ export default function Nav() {
               <Avatar size="sm" src={me.profileImage || undefined} alt="내 프로필" />
               <button
                 type="button"
-                onClick={() => setOpen((v) => !v)}
+                onClick={() => setOpen((isOpen) => !isOpen)}
                 aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
                 aria-expanded={open}
                 className="rounded-full p-1.5 text-black transition-colors hover:bg-primary-soft md:hidden"

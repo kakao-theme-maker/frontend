@@ -138,7 +138,7 @@ export function useDownloadTheme() {
     mutationFn: async ({ themeId, platform }: { themeId: number; platform: Platform }) => {
       const { buildId } = await inStep("build", buildTheme(themeId, platform));
 
-      for (let i = 0; i < BUILD_POLL_MAX; i++) {
+      for (let attempt = 0; attempt < BUILD_POLL_MAX; attempt++) {
         const build = await inStep("status", getThemeBuild(buildId));
         if (build.status === "SUCCESS") {
           const { downloadUrl } = await inStep("download", getThemeDownload(themeId, platform));

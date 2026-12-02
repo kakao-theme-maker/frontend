@@ -56,8 +56,8 @@ export default function ThemeWriteSection() {
     !createBoard.isPending;
 
   // 검색어를 바꾸고 첫 페이지로 이동
-  const handleKeywordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setKeyword(e.target.value);
+  const handleKeywordChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setKeyword(event.target.value);
     setPage(1);
   };
 

@@ -5,11 +5,11 @@ import { api, buildFormData } from './client'
 export const createBoardApi = <TParams, TPreview, TDetail, TCreate>(basePath: string) => ({
   // 게시글 목록 조회
   list: (params?: TParams) =>
-    api.get<TPreview[]>(basePath, { params }).then((r) => r.data),
+    api.get<TPreview[]>(basePath, { params }).then((response) => response.data),
 
   // 게시글 상세 조회
   detail: (postId: number) =>
-    api.get<TDetail>(`${basePath}/${postId}`).then((r) => r.data),
+    api.get<TDetail>(`${basePath}/${postId}`).then((response) => response.data),
 
   // 게시글 작성 (multipart: boardInfo + previewImage)
   create: (boardInfo: TCreate, previewImage?: File | null) =>
@@ -18,5 +18,5 @@ export const createBoardApi = <TParams, TPreview, TDetail, TCreate>(basePath: st
         basePath,
         buildFormData({ key: 'boardInfo', value: boardInfo }, { key: 'previewImage', value: previewImage }),
       )
-      .then((r) => r.data),
+      .then((response) => response.data),
 })

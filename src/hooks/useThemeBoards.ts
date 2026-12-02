@@ -9,8 +9,8 @@ import type { BoardSortType, ThemeBoardCreate } from "@/api/types";
 
 const PAGE_SIZE = 18;
 
-// 테마 게시글 목록(검색어, 더 불러오기) 조회 훅
-export function useThemeBoardList(keyword: string, sortType?: BoardSortType) {
+// 테마 게시글 목록(검색어, 더 불러오기) 조회 훅 (enabled가 true일 때만 요청)
+export function useThemeBoardList(keyword: string, sortType?: BoardSortType, enabled = true) {
   return useInfiniteQuery({
     queryKey: ["theme-boards", "list", keyword, sortType],
     // 페이지 단위로 테마 게시글 목록 요청
@@ -20,6 +20,7 @@ export function useThemeBoardList(keyword: string, sortType?: BoardSortType) {
     // 마지막 페이지가 가득 찼으면 다음 페이지 번호 반환
     getNextPageParam: (lastPage, allPages) =>
       lastPage.length === PAGE_SIZE ? allPages.length : undefined,
+    enabled,
   });
 }
 

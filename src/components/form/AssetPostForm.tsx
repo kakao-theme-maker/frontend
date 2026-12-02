@@ -26,7 +26,7 @@ export default function AssetPostForm({ values, onChange }: AssetPostFormProps) 
           variant="outline"
           value={values.title}
           maxLength={100}
-          onChange={(e) => onChange({ ...values, title: e.target.value })}
+          onChange={(event) => onChange({ ...values, title: event.target.value })}
         />
       </FormField>
 
@@ -35,7 +35,7 @@ export default function AssetPostForm({ values, onChange }: AssetPostFormProps) 
           rows={5}
           value={values.content}
           maxLength={2000}
-          onChange={(e) => onChange({ ...values, content: e.target.value })}
+          onChange={(event) => onChange({ ...values, content: event.target.value })}
         />
       </FormField>
     </Card>

@@ -1,18 +1,39 @@
 // src/hooks/useDesignBoards.ts
-import { useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createDesignComponent, deleteDesignComponent, getDesignComponent } from "@/api/designComponents";
-import { createDesignBoard, getDesignBoard } from "@/api/designBoards";
+import { createDesignBoard, getDesignBoard, getDesignBoards } from "@/api/designBoards";
 import {
   bookmarkPost, createPostComment, deletePostComment, getPostComments, likeComment, preferPost,
   unbookmarkPost, unlikeComment, unpreferPost, updatePostComment,
 } from "@/api/posts";
-import type { DesignComponentMapping } from "@/api/types";
+import type { BoardSortType, DesignComponentMapping } from "@/api/types";
 import type { AssetSlots } from "@/types/asset";
 
 const detailKey = (postId: number) => ["design-boards", "detail", postId] as const;
 const commentsKey = (postId: number) => ["design-boards", "comments", postId] as const;
 
 const COMMENT_PAGE_SIZE = 100;
+const LIST_PAGE_SIZE = 18;
+
+// 에셋 게시글 목록(검색어, 이미지 종류, 더 불러오기) 조회 훅 (enabled가 true일 때만 요청)
+export function useDesignBoardList(
+  keyword: string,
+  typeCode?: string,
+  sortType?: BoardSortType,
+  enabled = true,
+) {
+  return useInfiniteQuery({
+    queryKey: ["design-boards", "list", keyword, typeCode, sortType],
+    // 페이지 단위로 에셋 게시글 목록 요청
+    queryFn: ({ pageParam }) =>
+      getDesignBoards({ keyword: keyword || undefined, typeCode, page: pageParam, size: LIST_PAGE_SIZE, sortType }),
+    initialPageParam: 0,
+    // 마지막 페이지가 가득 찼으면 다음 페이지 번호 반환
+    getNextPageParam: (lastPage, allPages) =>
+      lastPage.length === LIST_PAGE_SIZE ? allPages.length : undefined,
+    enabled,
+  });
+}
 
 // 에셋 게시글 상세 조회 훅
 export function useDesignBoard(postId?: number) {
@@ -47,7 +68,10 @@ export function useCreateDesignBoard() {
   return useMutation({
     mutationFn: async ({ title, content, slots }: CreateAssetPostInput) => {
       // 같은 파일을 여러 칸에 복사해 쓴 경우 한 번만 업로드
-      const files = [...new Set(Object.values(slots).flatMap((slot) => (slot.file ? [slot.file] : [])))];
+      const files: File[] = [];
+      for (const slot of Object.values(slots)) {
+        if (slot.file && !files.includes(slot.file)) files.push(slot.file);
+      }
       const idByFile = new Map<File, number>();
       const uploadedIds: number[] = [];
 

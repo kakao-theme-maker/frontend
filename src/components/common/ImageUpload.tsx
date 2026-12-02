@@ -26,9 +26,9 @@ export default function ImageUpload({
   const markRemoved = usePendingImageStore((state) => state.markRemoved);
 
   // 선택한 PNG 파일을 저장 전까지 보관하고, 미리보기용 blob URL을 전달 (서버 전송은 테마 저장 시 한 번에)
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
 
     if (!typeCode) {
@@ -45,9 +45,9 @@ export default function ImageUpload({
   };
 
   // 업로드한 이미지 제거 처리
-  const handleRemove = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleRemove = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    event.stopPropagation();
     if (typeCode) markRemoved(typeCode);
     onRemove?.();
   };

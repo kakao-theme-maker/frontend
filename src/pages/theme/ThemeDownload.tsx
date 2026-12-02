@@ -120,12 +120,12 @@ export default function ThemeDownload() {
                   <div className="flex flex-col gap-1">
                     <p className="font-bold text-heading">테마 종류</p>
                     <div className="flex gap-4">
-                      {(["IOS", "ANDROID"] as const).map((p) => (
+                      {(["IOS", "ANDROID"] as const).map((targetPlatform) => (
                         <Checkbox
-                          key={p}
-                          label={`${PLATFORM_LABEL[p]} 테마`}
-                          checked={platform === p}
-                          onChange={() => setPlatform(p)}
+                          key={targetPlatform}
+                          label={`${PLATFORM_LABEL[targetPlatform]} 테마`}
+                          checked={platform === targetPlatform}
+                          onChange={() => setPlatform(targetPlatform)}
                         />
                       ))}
                     </div>

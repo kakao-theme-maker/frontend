@@ -26,7 +26,7 @@ export default function ThemeImageField<K extends keyof SimpleThemeConfig>({
   const setSection = useThemeStore((state) => state.setSection);
 
   const update = (url: string) =>
-    setSection(section, { [field]: url } as unknown as Partial<SimpleThemeConfig[K]>);
+    setSection(section, { [field]: url } as Partial<SimpleThemeConfig[K]>);
 
   return (
     <EditorField label={label}>

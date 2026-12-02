@@ -13,7 +13,7 @@ export type ThemePatch = Partial<Record<Section, Record<string, string>>>;
 
 // 섹션/키로 스토어 값을 읽기
 function read(theme: SimpleThemeConfig, section: Section, key: string): string {
-  return (theme[section] as unknown as Record<string, string>)[key] ?? "";
+  return (theme[section] as Record<string, string>)[key] ?? "";
 }
 
 // 아직 서버에 보내지 않은 이미지 변경분
@@ -67,12 +67,10 @@ export function toThemeUpdateRequest(
     };
   }
 
-  return {
-    themeName,
-    typeCodes,
-    styleCodes,
-    ...(deleteTypeCodes.length > 0 && { deleteTypeCodes }),
-  };
+  const request: ThemeUpdateRequest = { themeName, typeCodes, styleCodes };
+  // 삭제할 typeCode가 있을 때만 포함
+  if (deleteTypeCodes.length > 0) request.deleteTypeCodes = deleteTypeCodes;
+  return request;
 }
 
 // 서버의 테마를 스토어에 반영할 값으로 변환

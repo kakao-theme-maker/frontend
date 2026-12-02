@@ -4,7 +4,7 @@
 // "#abc", "#abcd" 같은 축약형을 6자리/8자리로 펼침
 const expand = (digits: string) =>
   digits.length === 3 || digits.length === 4
-    ? digits.split("").map((c) => c + c).join("")
+    ? digits.split("").map((char) => char + char).join("")
     : digits;
 
 // 색상 문자열을 "#RRGGBB" 와 알파(0~100)로 분리

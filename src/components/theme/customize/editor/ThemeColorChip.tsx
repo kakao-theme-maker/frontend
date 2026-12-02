@@ -22,7 +22,7 @@ export default function ThemeColorChip<K extends keyof SimpleThemeConfig>({
     <ColorChip
       label={label}
       hex={hex}
-      onChange={(color) => setSection(section, { [field]: color } as unknown as Partial<SimpleThemeConfig[K]>)}
+      onChange={(color) => setSection(section, { [field]: color } as Partial<SimpleThemeConfig[K]>)}
     />
   );
 }

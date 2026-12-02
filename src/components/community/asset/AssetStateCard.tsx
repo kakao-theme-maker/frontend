@@ -39,8 +39,8 @@ export default function AssetStateCard({
   className = "",
 }: AssetStateCardProps) {
   const rows = [
-    { label: rowLabels[0], pick: (c: StateColumn) => c.base },
-    { label: rowLabels[1], pick: (c: StateColumn) => c.alt },
+    { label: rowLabels[0], pick: (column: StateColumn) => column.base },
+    { label: rowLabels[1], pick: (column: StateColumn) => column.alt },
   ];
 
   return (

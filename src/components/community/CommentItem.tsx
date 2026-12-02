@@ -60,8 +60,8 @@ export default function CommentItem({
         {editing ? (
           <Input
             value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleSave()}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => event.key === "Enter" && handleSave()}
             autoFocus
             className="mt-1"
           />

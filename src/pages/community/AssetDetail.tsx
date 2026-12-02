@@ -41,7 +41,7 @@ export default function AssetDetail() {
   const toggleCommentLike = useToggleDesignCommentLike(id);
 
   const mappings = post?.designComponentMappings;
-  const componentIds = useMemo(() => (mappings ?? []).map((m) => m.designComponentId), [mappings]);
+  const componentIds = useMemo(() => (mappings ?? []).map((mapping) => mapping.designComponentId), [mappings]);
   const { imageById, isLoading: isImagesLoading } = useDesignComponentImages(componentIds);
 
   const [comment, setComment] = useState("");
@@ -189,8 +189,8 @@ export default function AssetDetail() {
         <div className="mt-4 flex items-center gap-3 rounded-2xl bg-slate-50 px-5 py-3">
           <Input
             value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && handleSubmitComment()}
+            onChange={(event) => setComment(event.target.value)}
+            onKeyDown={(event) => event.key === "Enter" && !event.nativeEvent.isComposing && handleSubmitComment()}
             placeholder="댓글을 입력해주세요."
             variant="bare"
             className="flex-1"
@@ -207,21 +207,21 @@ export default function AssetDetail() {
         </div>
 
         <div className="mt-2 divide-y divide-slate-100">
-          {comments.map((c) => (
+          {comments.map((commentItem) => (
             <CommentItem
-              key={c.commentId}
-              name={c.userName}
-              date={formatMonthDay(c.createdAt)}
-              content={c.content}
-              profileImage={c.profileImageUrl || undefined}
-              isOwner={me?.userEmail === c.userEmail}
-              likeCount={c.likeCount}
-              liked={c.isLiked}
+              key={commentItem.commentId}
+              name={commentItem.userName}
+              date={formatMonthDay(commentItem.createdAt)}
+              content={commentItem.content}
+              profileImage={commentItem.profileImageUrl || undefined}
+              isOwner={me?.userEmail === commentItem.userEmail}
+              likeCount={commentItem.likeCount}
+              liked={commentItem.isLiked}
               onToggleLike={() =>
-                requireLogin(() => toggleCommentLike.mutate({ commentId: c.commentId, liked: c.isLiked }))
+                requireLogin(() => toggleCommentLike.mutate({ commentId: commentItem.commentId, liked: commentItem.isLiked }))
               }
-              onEdit={(content) => updateComment.mutate({ commentId: c.commentId, content })}
-              onDelete={() => deleteComment.mutate(c.commentId)}
+              onEdit={(content) => updateComment.mutate({ commentId: commentItem.commentId, content })}
+              onDelete={() => deleteComment.mutate(commentItem.commentId)}
             />
           ))}
         </div>

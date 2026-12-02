@@ -22,8 +22,8 @@ export default function ThemePostForm({ values, onChange }: ThemePostFormProps) 
   // 필드별 입력값 변경 핸들러 생성
   const handleField =
     (field: keyof PostInfoValues) =>
-      (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        onChange({ ...values, [field]: e.target.value });
+      (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+        onChange({ ...values, [field]: event.target.value });
       };
 
   return (

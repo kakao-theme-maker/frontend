@@ -26,7 +26,7 @@ export default function PasswordEditForm({ onSubmit }: PasswordEditFormProps) {
         label="현재 비밀번호"
         type="password"
         value={currentPassword}
-        onChange={(e) => setCurrentPassword(e.target.value)}
+        onChange={(event) => setCurrentPassword(event.target.value)}
         autoComplete="current-password"
         autoFocus
       />
@@ -34,14 +34,14 @@ export default function PasswordEditForm({ onSubmit }: PasswordEditFormProps) {
         label="새 비밀번호"
         type="password"
         value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        onChange={(event) => setPassword(event.target.value)}
         autoComplete="new-password"
       />
       <Field
         label="새 비밀번호 다시 입력"
         type="password"
         value={confirm}
-        onChange={(e) => setConfirm(e.target.value)}
+        onChange={(event) => setConfirm(event.target.value)}
         autoComplete="new-password"
         error={mismatch ? "비밀번호가 일치하지 않아요." : undefined}
       />

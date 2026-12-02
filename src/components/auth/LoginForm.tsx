@@ -27,8 +27,8 @@ export default function LoginForm() {
   const canSubmit = email.trim() !== "" && password !== "" && !login.isPending;
 
   // 입력값이 모두 있을 때만 로그인 요청
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (!canSubmit) return;
     login.mutate({ email: email.trim(), password });
   };
@@ -40,7 +40,7 @@ export default function LoginForm() {
         label="이메일"
         type="email"
         value={email}
-        onChange={(e) => setEmail(e.target.value)}
+        onChange={(event) => setEmail(event.target.value)}
         placeholder="이메일을 입력해주세요"
         autoComplete="email"
         autoFocus
@@ -52,7 +52,7 @@ export default function LoginForm() {
         label="비밀번호"
         type="password"
         value={password}
-        onChange={(e) => setPassword(e.target.value)}
+        onChange={(event) => setPassword(event.target.value)}
         placeholder="비밀번호를 입력해주세요"
         autoComplete="current-password"
         required

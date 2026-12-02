@@ -12,9 +12,9 @@ interface ProfileImageEditorProps {
 // 프로필 이미지 미리보기와 변경 버튼 컴포넌트 (파일 선택 즉시 업로드)
 export default function ProfileImageEditor({ src, name, uploading, onSelect }: ProfileImageEditorProps) {
   // 선택한 파일을 상위로 전달 (같은 파일을 다시 고를 수 있도록 입력값 초기화)
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = "";
+  const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
     if (file) onSelect(file);
   };
 

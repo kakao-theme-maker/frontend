@@ -21,7 +21,7 @@ export default function ThemeBasicSettings() {
             type="text"
             variant="dashed"
             value={themeName ?? ""}
-            onChange={(e) => setThemeName(e.target.value)}
+            onChange={(event) => setThemeName(event.target.value)}
           />
         </EditorField>
         <EditorField label="제작자">

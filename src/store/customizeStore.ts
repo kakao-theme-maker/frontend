@@ -157,10 +157,14 @@ const DEFAULT_THEME: SimpleThemeConfig = {
 
 // 저장된(localStorage) 테마에 없는 항목은 기본값으로 채움 (새 항목이 추가되기 전에 저장된 값 대응)
 // 새로고침하면 blob: 미리보기 URL(과 아직 저장 전인 File)은 사라지므로, 저장된 값에서 blob URL 항목은 제외
-const withoutBlobUrls = <T extends object>(section?: T): Partial<T> =>
-  Object.fromEntries(
-    Object.entries(section ?? {}).filter(([, v]) => !(typeof v === 'string' && v.startsWith('blob:'))),
-  ) as Partial<T>
+const withoutBlobUrls = <T extends object>(section?: T): Partial<T> => {
+  const result: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(section ?? {})) {
+    const isBlobUrl = typeof value === 'string' && value.startsWith('blob:')
+    if (!isBlobUrl) result[key] = value
+  }
+  return result as Partial<T>
+}
 
 const mergeWithDefaults = (saved?: Partial<SimpleThemeConfig>): SimpleThemeConfig => ({
   common: { ...DEFAULT_THEME.common, ...withoutBlobUrls(saved?.common) },
@@ -205,11 +209,12 @@ export const useThemeStore = create<ThemeStore>()(
       // 서버에서 불러온 테마를 기본값 위에 덮어써서 반영
       applyServerTheme: (name, patch) =>
         set(() => {
-          const theme = structuredClone(DEFAULT_THEME) as unknown as Record<string, Record<string, string>>
+          const theme = structuredClone(DEFAULT_THEME)
           for (const [section, values] of Object.entries(patch)) {
-            if (theme[section]) Object.assign(theme[section], values)
+            const target = theme[section as keyof SimpleThemeConfig]
+            if (target) Object.assign(target, values)
           }
-          return { theme: theme as unknown as SimpleThemeConfig, themeName: name }
+          return { theme, themeName: name }
         }),
     }),
     {

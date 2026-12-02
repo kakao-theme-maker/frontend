@@ -6,27 +6,27 @@ import type {
 
 // 현재 로그인한 사용자 정보 조회
 export const getMe = () =>
-  api.get<UserResponse>('/api/users/me').then((r) => r.data)
+  api.get<UserResponse>('/api/users/me').then((response) => response.data)
 
 // 이름/한줄소개 수정
 export const updateUserProfile = (body: UserProfileUpdateRequest) =>
-  api.patch<CustomResponse<UserResponse>>('/api/users/me', body).then((r) => r.data)
+  api.patch<CustomResponse<UserResponse>>('/api/users/me', body).then((response) => response.data)
 
 // 프로필 이미지 수정 (multipart: profileImage)
 export const updateUserProfileImage = (file: File) => {
   const fd = new FormData()
   fd.append('profileImage', file)
-  return api.patch<CustomResponse<UserResponse>>('/api/users/me/profile-image', fd).then((r) => r.data)
+  return api.patch<CustomResponse<UserResponse>>('/api/users/me/profile-image', fd).then((response) => response.data)
 }
 
 // 비밀번호 변경 (현재 비밀번호 + 새 비밀번호)
 export const changePassword = (body: ChangePasswordRequest) =>
-  api.patch<string>('/api/users/me/password', body).then((r) => r.data)
+  api.patch<string>('/api/users/me/password', body).then((response) => response.data)
 
 // 내가 작성한 게시글 목록 조회
 export const getMyUploadPosts = (params?: UserPostParams) =>
-  api.get<UserPost[]>('/api/users/me/upload-posts', { params }).then((r) => r.data)
+  api.get<UserPost[]>('/api/users/me/upload-posts', { params }).then((response) => response.data)
 
 // 내가 좋아요한 게시글 목록 조회
 export const getMyPreferredPosts = (params?: UserPostParams) =>
-  api.get<UserPost[]>('/api/users/me/preferred-posts', { params }).then((r) => r.data)
+  api.get<UserPost[]>('/api/users/me/preferred-posts', { params }).then((response) => response.data)

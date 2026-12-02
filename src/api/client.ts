@@ -28,7 +28,10 @@ api.interceptors.response.use(
     if (error.response?.status === 401 && original && !original._retry && !isAuthCall) {
       original._retry = true
       try {
-        refreshing ??= bare.post('/api/auth/reissue').then(() => undefined).finally(() => { refreshing = null })
+        // 이미 재발급 중이면 그 요청이 끝나길 같이 기다림 (재발급 요청을 한 번만 보내려고)
+        if (!refreshing) {
+          refreshing = bare.post('/api/auth/reissue').then(() => undefined).finally(() => { refreshing = null })
+        }
         await refreshing
         return api(original)
       } catch {

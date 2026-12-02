@@ -16,9 +16,10 @@ export default function ProfileEditForm({ defaultValues, onSubmit }: ProfileEdit
   const [values, setValues] = useState(defaultValues);
   const canSubmit = values.name.trim().length > 0;
 
-  // 필드별 입력값 변경 핸들러 생성
-  const handleField = (field: keyof ProfileFormValues) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setValues((prev) => ({ ...prev, [field]: e.target.value }));
+  // 필드별 입력값 변경
+  const handleChange = (field: keyof ProfileFormValues, value: string) => {
+    setValues((prev) => ({ ...prev, [field]: value }));
+  };
 
   return (
     <EditForm
@@ -29,7 +30,7 @@ export default function ProfileEditForm({ defaultValues, onSubmit }: ProfileEdit
       <Field
         label="이름"
         value={values.name}
-        onChange={handleField("name")}
+        onChange={(event) => handleChange("name", event.target.value)}
         autoComplete="name"
         autoFocus
         required
@@ -37,7 +38,7 @@ export default function ProfileEditForm({ defaultValues, onSubmit }: ProfileEdit
       <Field
         label="한줄소개"
         value={values.bio}
-        onChange={handleField("bio")}
+        onChange={(event) => handleChange("bio", event.target.value)}
         autoComplete="off"
         maxLength={BIO_MAX_LENGTH}
       />

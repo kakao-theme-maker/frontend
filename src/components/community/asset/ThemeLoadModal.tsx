@@ -49,8 +49,8 @@ export default function ThemeLoadModal({ open, isLoading = false, onClose, onCon
         <div className="mt-4 flex items-center gap-3">
           <SearchField
             value={keyword}
-            onChange={(e) => {
-              setKeyword(e.target.value);
+            onChange={(event) => {
+              setKeyword(event.target.value);
               setPage(1);
             }}
             placeholder="테마 검색"

@@ -9,7 +9,7 @@ interface PaginationProps {
 
 // 이전/다음 버튼과 페이지 번호를 보여주는 페이지네이션 컴포넌트
 export default function Pagination({ page, totalPages, onChange }: PaginationProps) {
-  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+  const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
 
   return (
     <div className="flex items-center justify-center gap-3 text-sm text-slate-400">

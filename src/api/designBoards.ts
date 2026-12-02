@@ -20,4 +20,4 @@ export const createDesignBoard = designBoardApi.create
 
 // 디자인 게시글 삭제 (내가 쓴 글만)
 export const deleteDesignBoard = (postId: number) =>
-  api.delete<void>(`/api/design-boards/${postId}`).then((r) => r.data)
+  api.delete<void>(`/api/design-boards/${postId}`).then((response) => response.data)
