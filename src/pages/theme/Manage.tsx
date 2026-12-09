@@ -38,6 +38,7 @@ interface ManageItem {
   likes: number;
   createdAt: string;
   onDelete?: () => void;
+  editTo?: string;
 }
 
 // 테마관리 페이지 (내 테마 / 내가 좋아요한 테마 / 내 게시글)
@@ -102,6 +103,7 @@ export default function Manage() {
       likes: post.prefers,
       createdAt: post.createdAt,
       onDelete: isMine ? () => handleDeletePost(post.postId) : undefined,
+      editTo: isMine ? `/community/write?postId=${post.postId}` : undefined,
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, myThemes.data, myPosts.data, preferredPosts.data, likesByTheme]);
@@ -167,6 +169,7 @@ export default function Manage() {
                 title={item.title}
                 likes={item.likes}
                 onDelete={item.onDelete}
+                editTo={item.editTo}
                 deleting={deleteTheme.isPending || deletePost.isPending}
               />
             ))}

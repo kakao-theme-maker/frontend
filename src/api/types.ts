@@ -178,6 +178,15 @@ export interface ThemeBoardCreate {
   postTags?: TagCreate[]
   publicFlag?: boolean
 }
+
+// 테마 게시글 수정 요청 (multipart의 boardInfo part, 스웨거 ThemeBoardUpdateDto)
+// 연결된 테마(themeComponentId)는 바꿀 수 없고, postTags는 보낸 목록으로 전체 덮어쓴다.
+export interface ThemeBoardUpdate {
+  title?: string
+  content?: string
+  postTags?: TagCreate[]
+  publicFlag?: boolean
+}
 // 테마 게시글 목록 항목 (스웨거 ThemeBoardPreviewDto - camelCase)
 export interface ThemeBoardPreview {
   postId: number

@@ -1,6 +1,6 @@
 // src/pages/community/Detail.tsx
 import { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { Heart, MessageSquare, Bookmark } from "lucide-react";
 import defaultIcon from "@/assets/images/commonIcoTheme.png";
 import Avatar from "@/components/common/Avatar";
@@ -33,6 +33,7 @@ export default function Detail() {
 
   const { data: me } = useMe();
   const requireLogin = useRequireLogin();
+  const navigate = useNavigate();
   const { data: comments = [] } = useThemeBoardComments(isInvalidId ? undefined : id);
   const toggleLike = useToggleLike(id);
   const toggleBookmark = useToggleBookmark(id);
@@ -78,6 +79,12 @@ export default function Detail() {
             <p className="text-sm text-slate-400">{formatMonthDay(post.createdAt)}</p>
           </div>
         </div>
+
+        {isMyPost && (
+          <Button size="lg" rounded="full" variant="outline" onClick={() => navigate(`/community/write?postId=${post.postId}`)}>
+            수정
+          </Button>
+        )}
 
         {!isMyPost && (
           <Button

@@ -4,8 +4,8 @@ import {
   bookmarkPost, createPostComment, deletePostComment, getPostComments, likeComment, preferPost,
   unbookmarkPost, unlikeComment, unpreferPost, updatePostComment,
 } from "@/api/posts";
-import { createThemeBoard, getThemeBoard, getThemeBoardDetails, getThemeBoards } from "@/api/themeBoards";
-import type { BoardSortType, ThemeBoardCreate } from "@/api/types";
+import { createThemeBoard, getThemeBoard, getThemeBoardDetails, getThemeBoards, updateThemeBoard } from "@/api/themeBoards";
+import type { BoardSortType, ThemeBoardCreate, ThemeBoardUpdate } from "@/api/types";
 
 const PAGE_SIZE = 18;
 
@@ -51,6 +51,21 @@ export function useCreateThemeBoard() {
     // 게시글 작성 요청 전송
     mutationFn: (boardInfo: ThemeBoardCreate) => createThemeBoard(boardInfo),
     // 작성 후 게시글 목록(내 게시글 포함) 캐시 무효화
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["theme-boards"] });
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+    },
+  });
+}
+
+// 테마 게시글 수정 요청 훅
+export function useUpdateThemeBoard(postId: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    // 게시글 수정 요청 전송
+    mutationFn: (boardInfo: ThemeBoardUpdate) => updateThemeBoard(postId, boardInfo),
+    // 수정 후 게시글 상세·목록(내 게시글 포함) 캐시 무효화
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["theme-boards"] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });

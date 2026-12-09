@@ -1,8 +1,8 @@
 // src/api/themeBoards.ts
-import { api } from './client'
+import { api, buildFormData } from './client'
 import { createBoardApi } from './boardApi'
 import type {
-  BoardListParams, PageParams, ThemeBoardCreate, ThemeBoardDetail, ThemeBoardDetailItem, ThemeBoardPreview,
+  BoardListParams, PageParams, ThemeBoardCreate, ThemeBoardDetail, ThemeBoardDetailItem, ThemeBoardPreview, ThemeBoardUpdate,
 } from './types'
 
 const themeBoardApi = createBoardApi<
@@ -17,6 +17,15 @@ export const getThemeBoard = themeBoardApi.detail
 
 // 테마 게시글 작성 (multipart: boardInfo + previewImage)
 export const createThemeBoard = themeBoardApi.create
+
+// 테마 게시글 수정 (내가 쓴 글만, multipart: boardInfo + previewImage)
+export const updateThemeBoard = (postId: number, boardInfo: ThemeBoardUpdate, previewImage?: File | null) =>
+  api
+    .put<ThemeBoardDetail>(
+      `/api/theme-boards/${postId}`,
+      buildFormData({ key: 'boardInfo', value: boardInfo }, { key: 'previewImage', value: previewImage }),
+    )
+    .then((response) => response.data)
 
 // 테마 게시글 삭제 (내가 쓴 글만)
 export const deleteThemeBoard = (postId: number) =>
