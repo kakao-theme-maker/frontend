@@ -1,5 +1,6 @@
 // src/pages/community/AssetDetail.tsx
 import { useMemo, useState } from "react";
+import { isAxiosError } from "axios";
 import { useParams } from "react-router-dom";
 import { Bookmark, Heart, MessageSquare } from "lucide-react";
 import Avatar from "@/components/common/Avatar";
@@ -8,6 +9,7 @@ import Card from "@/components/common/Card";
 import IconStat from "@/components/common/IconStat";
 import Input from "@/components/common/Input";
 import PageContainer from "@/components/common/PageContainer";
+import PostDeleted from "@/components/community/PostDeleted";
 import PageTitle from "@/components/common/PageTitle";
 import QueryStatus from "@/components/common/QueryStatus";
 import AssetGroupCard from "@/components/community/asset/AssetGroupCard";
@@ -29,7 +31,7 @@ export default function AssetDetail() {
   const id = Number(postId);
   const isInvalidId = Number.isNaN(id);
 
-  const { data: post, isLoading, isError } = useDesignBoard(isInvalidId ? undefined : id);
+  const { data: post, isLoading, isError, error } = useDesignBoard(isInvalidId ? undefined : id);
   const { data: me } = useMe();
   const requireLogin = useRequireLogin();
   const { data: comments = [] } = useDesignBoardComments(isInvalidId ? undefined : id);
@@ -59,6 +61,15 @@ export default function AssetDetail() {
     }
     return result;
   }, [mappings, imageById]);
+
+  // 이미 삭제된(없는) 게시글 주소로 들어오면 삭제 안내를 보여줌
+  if (!post && isAxiosError(error) && error.response?.status === 404) {
+    return (
+      <PageContainer>
+        <PostDeleted />
+      </PageContainer>
+    );
+  }
 
   if (!post) {
     return (

@@ -1,5 +1,6 @@
 // src/pages/community/Detail.tsx
 import { useState } from "react";
+import { isAxiosError } from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import { Heart, MessageSquare, Bookmark } from "lucide-react";
 import defaultIcon from "@/assets/images/commonIcoTheme.png";
@@ -11,9 +12,11 @@ import PageContainer from "@/components/common/PageContainer";
 import PageTitle from "@/components/common/PageTitle";
 import QueryStatus from "@/components/common/QueryStatus";
 import CommentItem from "@/components/community/CommentItem";
+import PostDeleted from "@/components/community/PostDeleted";
 import ThemePostPreview from "@/components/community/ThemePostPreview";
 import ThemeSelectCard from "@/components/community/ThemeSelectedCard";
 import useMe from "@/hooks/useMe";
+import { useDeletePost } from "@/hooks/useMyPosts";
 import useRequireLogin from "@/hooks/useRequireLogin";
 import {
   useCreateComment, useDeleteComment, useThemeBoard, useThemeBoardComments,
@@ -28,7 +31,8 @@ export default function Detail() {
   const id = Number(postId);
   const isInvalidId = Number.isNaN(id);
 
-  const { data: post, isLoading, isError } = useThemeBoard(isInvalidId ? undefined : id);
+  const { data: post, isLoading, isError, error } = useThemeBoard(isInvalidId ? undefined : id);
+  const deletePost = useDeletePost();
   const { data: theme } = useTheme(post?.themeComponentId);
 
   const { data: me } = useMe();
@@ -47,6 +51,15 @@ export default function Detail() {
   // 게시글 응답에 없어서 아직 연결하지 못함 → 화면에서만 토글 (백엔드에 게시글 응답에 작성자 publicUserId 추가 요청 필요)
   const [followOverride, setFollowOverride] = useState<boolean | null>(null);
 
+  // 이미 삭제된(없는) 게시글 주소로 들어오면 삭제 안내를 보여줌
+  if (!post && isAxiosError(error) && error.response?.status === 404) {
+    return (
+      <PageContainer>
+        <PostDeleted />
+      </PageContainer>
+    );
+  }
+
   if (!post) {
     return (
       <PageContainer>
@@ -57,6 +70,15 @@ export default function Detail() {
 
   const isFollowing = followOverride ?? post.following;
   const isMyPost = me?.userEmail === post.userEmail;
+
+  // 내 게시글 삭제 확인 후 요청, 성공하면 삭제 완료 페이지로 이동
+  const handleDeletePost = () => {
+    if (!window.confirm("이 게시글을 삭제할까요? 삭제하면 되돌릴 수 없어요.")) return;
+    deletePost.mutate(post.postId, {
+      onSuccess: () => navigate("/community/deleted", { replace: true }),
+      onError: () => window.alert("게시글 삭제에 실패했어요. 다시 시도해 주세요."),
+    });
+  };
 
   // 댓글 등록 후 입력창 비우기
   const handleSubmitComment = () => {
@@ -81,9 +103,14 @@ export default function Detail() {
         </div>
 
         {isMyPost && (
-          <Button size="lg" rounded="full" variant="outline" onClick={() => navigate(`/community/write?postId=${post.postId}`)}>
-            수정
-          </Button>
+          <div className="flex gap-2">
+            <Button size="lg" rounded="full" variant="outline" onClick={() => navigate(`/community/write?postId=${post.postId}`)}>
+              수정
+            </Button>
+            <Button size="lg" rounded="full" variant="outline" onClick={handleDeletePost} disabled={deletePost.isPending}>
+              삭제
+            </Button>
+          </div>
         )}
 
         {!isMyPost && (
