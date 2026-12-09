@@ -1,6 +1,5 @@
 // src/store/customizeStore.ts
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
 import type { SimpleThemeConfig } from '@/types/theme'
 import type { ThemePatch } from '@/utils/themeRequest'
 
@@ -141,6 +140,9 @@ export interface ThemeStore {
 
   // 서버에서 불러온 테마를 기본값 위에 덮어써서 반영 (이전에 열었던 테마의 값이 남지 않도록)
   applyServerTheme: (name: string, patch: ThemePatch) => void
+
+  // 기본 테마로 초기화 (새 테마 만들기 진입 시)
+  reset: () => void
 }
 
 const DEFAULT_THEME: SimpleThemeConfig = {
@@ -155,28 +157,12 @@ const DEFAULT_THEME: SimpleThemeConfig = {
   notification: DEFAULT_NOTIFICATION,
 }
 
-// 저장된(localStorage) 테마에 없는 항목은 기본값으로 채움 (새 항목이 추가되기 전에 저장된 값 대응)
-// 새로고침하면 blob: 미리보기 URL(과 아직 저장 전인 File)은 사라지므로, 저장된 값에서 blob URL 항목은 제외
-const withoutBlobUrls = <T extends object>(section?: T): Partial<T> => {
-  const result: Record<string, unknown> = {}
-  for (const [key, value] of Object.entries(section ?? {})) {
-    const isBlobUrl = typeof value === 'string' && value.startsWith('blob:')
-    if (!isBlobUrl) result[key] = value
-  }
-  return result as Partial<T>
+// 예전 버전이 브라우저(localStorage)에 남긴 편집 상태 정리 (지금은 서버 저장만 사용)
+try {
+  localStorage.removeItem('theme-store')
+} catch {
+  // 저장소를 쓸 수 없는 환경이면 무시
 }
-
-const mergeWithDefaults = (saved?: Partial<SimpleThemeConfig>): SimpleThemeConfig => ({
-  common: { ...DEFAULT_THEME.common, ...withoutBlobUrls(saved?.common) },
-  friends: { ...DEFAULT_THEME.friends, ...withoutBlobUrls(saved?.friends) },
-  chatList: { ...DEFAULT_THEME.chatList, ...withoutBlobUrls(saved?.chatList) },
-  tabBar: { ...DEFAULT_THEME.tabBar, ...withoutBlobUrls(saved?.tabBar) },
-  chat: { ...DEFAULT_THEME.chat, ...withoutBlobUrls(saved?.chat) },
-  input: { ...DEFAULT_THEME.input, ...withoutBlobUrls(saved?.input) },
-  bubble: { ...DEFAULT_THEME.bubble, ...withoutBlobUrls(saved?.bubble) },
-  passcode: { ...DEFAULT_THEME.passcode, ...withoutBlobUrls(saved?.passcode) },
-  notification: { ...DEFAULT_THEME.notification, ...withoutBlobUrls(saved?.notification) },
-})
 
 // 테마의 한 섹션만 부분 갱신하는 상태 업데이터 생성
 const updateSection =
@@ -185,8 +171,8 @@ const updateSection =
       theme: { ...state.theme, [section]: { ...state.theme[section], ...style } },
     })
 
+// 편집 중인 테마 상태 (브라우저에 저장하지 않음, 서버 저장은 임시저장/다운로드로만)
 export const useThemeStore = create<ThemeStore>()(
-  persist(
     (set) => ({
       theme: { ...DEFAULT_THEME },
       themeName: '',
@@ -216,13 +202,8 @@ export const useThemeStore = create<ThemeStore>()(
           }
           return { theme, themeName: name }
         }),
+
+      // 기본 테마로 초기화
+      reset: () => set({ theme: structuredClone(DEFAULT_THEME), themeName: '' }),
     }),
-    {
-      name: 'theme-store',
-      merge: (persisted, current) => {
-        const saved = persisted as Partial<ThemeStore> | undefined
-        return { ...current, ...saved, theme: mergeWithDefaults(saved?.theme) }
-      },
-    }
-  )
 )

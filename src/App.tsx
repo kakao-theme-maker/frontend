@@ -1,11 +1,10 @@
 // src/App.tsx
-import AppRoutes from "@/routes/AppRoutes"
+import { RouterProvider } from "react-router-dom"
+import { router } from "@/routes/AppRoutes"
 
-// 앱 루트 컴포넌트 (라우트 렌더링)
+// 앱 루트 컴포넌트 (라우터 렌더링)
 function App() {
-  return (
-    <AppRoutes />
-  )
+  return <RouterProvider router={router} />
 }
 
 export default App

@@ -4,7 +4,7 @@ import CustomizeChat from "@/pages/theme/customize/CustomizeChat";
 import CustomizeLayout from "@/pages/theme/customize/CustomizeLayout";
 import NotFound from "@/pages/NotFound";
 import ThemeList from "@/pages/theme/ThemeList";
-import { Route, Routes } from "react-router-dom";
+import { createBrowserRouter, createRoutesFromElements, Route } from "react-router-dom";
 import MainLayout from "@/layouts/MainLayout";
 import CustomizeMain from "@/pages/theme/customize/CustomizeMain";
 import ThemeDownload from "@/pages/theme/ThemeDownload";
@@ -20,9 +20,10 @@ import RequireAuth from "@/components/auth/RequireAuth";
 import RequireAuthOrGuest from "@/components/auth/RequireAuthOrGuest";
 
 // 앱 전체 라우트 정의 (RequireAuth 아래는 로그인 필요, RequireAuthOrGuest 아래는 비로그인이면 게스트 토큰으로 접근)
-export default function AppRoutes() {
-  return (
-    <Routes>
+// 데이터 라우터(createBrowserRouter)를 써야 useBlocker로 뒤로가기 등 페이지 이동을 막을 수 있음
+export const router = createBrowserRouter(
+  createRoutesFromElements(
+    <>
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/login" element={<Login />} />
@@ -52,6 +53,6 @@ export default function AppRoutes() {
       </Route>
 
       <Route path="*" element={<NotFound />} />
-    </Routes>
-  )
-}
+    </>,
+  ),
+);

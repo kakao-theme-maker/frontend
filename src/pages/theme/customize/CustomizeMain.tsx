@@ -1,5 +1,5 @@
 // src/pages/theme/customize/CustomizeMain.tsx
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { useNavigate, useParams } from "react-router-dom";
 import { useSaveTheme, useTheme } from "@/hooks/useThemes";
@@ -18,6 +18,13 @@ import PageContainer from "@/components/common/PageContainer";
 import PageTitle from "@/components/common/PageTitle";
 import SectionTitle from "@/components/common/SectionTitle";
 import useMediaQuery from "@/hooks/useMediaQuery";
+import useUnsavedChangesGuard from "@/hooks/useUnsavedChangesGuard";
+
+// 편집 상태 비교용 스냅샷 (이름 + 테마 설정)
+const editorSnapshot = () => {
+  const { themeName, theme } = useThemeStore.getState();
+  return JSON.stringify({ themeName, theme });
+};
 
 // 테마 저장 실패 원인별 안내 문구 (서버는 실패 시 전체 수정을 롤백함)
 function saveErrorMessage(error: unknown): string {
@@ -40,10 +47,29 @@ export default function CustomizeMain() {
   const themeId = id !== undefined && !Number.isNaN(Number(id)) ? Number(id) : undefined;
   const themeName = useThemeStore((state) => state.themeName);
   const applyServerTheme = useThemeStore((state) => state.applyServerTheme);
+  const resetTheme = useThemeStore((state) => state.reset);
   const { data: loadedTheme } = useTheme(themeId);
   const saveTheme = useSaveTheme();
   const [message, setMessage] = useState<string | null>(null);
   const isBusy = saveTheme.isPending;
+
+  // 마지막으로 불러오거나 저장한 시점의 편집 상태 (이것과 다르면 저장하지 않은 변경 사항이 있는 것)
+  const savedSnapshot = useRef<string | null>(null);
+  const isDirty = useCallback(() => {
+    if (savedSnapshot.current === null) return false;
+    const pending = usePendingImageStore.getState();
+    const hasPendingImages = Object.keys(pending.files).length > 0 || pending.removed.length > 0;
+    return hasPendingImages || editorSnapshot() !== savedSnapshot.current;
+  }, []);
+  useUnsavedChangesGuard(isDirty);
+
+  // 새 테마 만들기로 들어오면 이전에 편집하던 내용 없이 기본 테마로 시작
+  useEffect(() => {
+    if (themeId !== undefined) return;
+    usePendingImageStore.getState().clear();
+    resetTheme();
+    savedSnapshot.current = editorSnapshot();
+  }, [themeId, resetTheme]);
 
   // 저장된 테마를 열면 서버의 이름·색상·이미지를 에디터에 반영
   useEffect(() => {
@@ -52,6 +78,7 @@ export default function CustomizeMain() {
     // 서버 값으로 에디터를 덮어쓰므로 저장 전 이미지 변경분도 함께 비움
     usePendingImageStore.getState().clear();
     applyServerTheme(name, patch);
+    savedSnapshot.current = editorSnapshot();
   }, [loadedTheme, applyServerTheme]);
 
   const { Editor: ActiveEditor, label: activeLabel } = getTab(activeTab);
@@ -71,6 +98,8 @@ export default function CustomizeMain() {
     }
     try {
       const savedId = await saveTheme.mutateAsync({ themeId, themeName: name });
+      // 저장한 상태를 기준으로 다시 잡음 (저장 직후 이동할 때 확인창이 뜨지 않도록)
+      savedSnapshot.current = editorSnapshot();
       if (themeId === undefined) navigate(`/themes/${savedId}/customize`, { replace: true });
       return savedId;
     } catch (error) {
