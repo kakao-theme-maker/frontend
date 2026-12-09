@@ -1,5 +1,5 @@
 // src/components/Nav.tsx
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import Avatar from "@/components/common/Avatar";
@@ -30,14 +30,11 @@ const GUEST_NAV_ITEMS = NAV_ITEMS.slice(0, 3);
 export default function Nav() {
   const { data: me, isLoading } = useMember();
   const { pathname, search } = useLocation();
-  const [open, setOpen] = useState(false);
+  // 모바일 메뉴를 연 페이지 경로 (페이지가 바뀌면 경로가 달라져 메뉴가 자동으로 닫힘)
+  const [openedPath, setOpenedPath] = useState<string | null>(null);
+  const open = openedPath === pathname;
 
   const items = me ? NAV_ITEMS : GUEST_NAV_ITEMS;
-
-  // 페이지가 바뀌면 모바일 메뉴 닫기
-  useEffect(() => {
-    setOpen(false);
-  }, [pathname]);
 
   return (
     <nav className="fixed inset-x-0 top-0 z-50 h-14 bg-white sm:h-16">
@@ -63,7 +60,7 @@ export default function Nav() {
               <Avatar size="sm" src={me.profileImage || undefined} alt="내 프로필" />
               <button
                 type="button"
-                onClick={() => setOpen((isOpen) => !isOpen)}
+                onClick={() => setOpenedPath(open ? null : pathname)}
                 aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
                 aria-expanded={open}
                 className="rounded-full p-1.5 text-black transition-colors hover:bg-primary-soft md:hidden"

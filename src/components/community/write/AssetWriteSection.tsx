@@ -54,8 +54,9 @@ export default function AssetWriteSection() {
   // 한 칸을 비움
   const removeSlot = (typeCode: string) =>
     setSlots((prev) => {
-      const { [typeCode]: _removed, ...rest } = prev;
-      return rest;
+      const next = { ...prev };
+      delete next[typeCode];
+      return next;
     });
 
   // 윗줄(base) 이미지를 아랫줄(alt)에 복사 (같은 이미지를 공유하므로 업로드는 한 번만 일어남)
