@@ -1,9 +1,6 @@
 // src/routes/AppRoutes.tsx
 import Home from "@/pages/Home";
-import CustomizeChat from "@/pages/theme/customize/CustomizeChat";
-import CustomizeLayout from "@/pages/theme/customize/CustomizeLayout";
 import NotFound from "@/pages/NotFound";
-import ThemeList from "@/pages/theme/ThemeList";
 import { createBrowserRouter, createRoutesFromElements, Route } from "react-router-dom";
 import MainLayout from "@/layouts/MainLayout";
 import CustomizeMain from "@/pages/theme/customize/CustomizeMain";
@@ -38,16 +35,12 @@ export const router = createBrowserRouter(
 
           <Route path="/community/write" element={<Write />} />
 
-          <Route path="/themes" element={<ThemeList />} />
           <Route path="/themes/manage" element={<Manage />} />
         </Route>
 
         {/* 테마 제작은 게스트도 가능 */}
         <Route element={<RequireAuthOrGuest />}>
-          <Route path="/themes/:id/customize" element={<CustomizeLayout />}>
-            <Route index element={<CustomizeMain />} />
-            <Route path="chat" element={<CustomizeChat />} />
-          </Route>
+          <Route path="/themes/:id/customize" element={<CustomizeMain />} />
           <Route path="/themes/:id/download" element={<ThemeDownload />} />
         </Route>
       </Route>

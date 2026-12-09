@@ -160,6 +160,8 @@ const DEFAULT_THEME: SimpleThemeConfig = {
 // 예전 버전이 브라우저(localStorage)에 남긴 편집 상태 정리 (지금은 서버 저장만 사용)
 try {
   localStorage.removeItem('theme-store')
+  // 지금은 쓰지 않는 업로드 이미지 기록
+  localStorage.removeItem('komentum-uploaded-images')
 } catch {
   // 저장소를 쓸 수 없는 환경이면 무시
 }

@@ -3,17 +3,13 @@ import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 
 const baseURL = import.meta.env.VITE_API_BASE_URL as string | undefined
 
-
 export const api = axios.create({
   baseURL,
   withCredentials: true,
   paramsSerializer: { indexes: null },
 })
 
-let onAuthFailure: (() => void) | null = null
-// 토큰 재발급 실패 시 실행할 콜백 등록
-export const setAuthFailureHandler = (fn: () => void) => { onAuthFailure = fn }
-
+// 토큰 재발급 전용 클라이언트 (인터셉터 없이 요청)
 const bare = axios.create({ baseURL, withCredentials: true })
 let refreshing: Promise<void> | null = null
 
@@ -35,7 +31,7 @@ api.interceptors.response.use(
         await refreshing
         return api(original)
       } catch {
-        onAuthFailure?.()
+        // 재발급에 실패하면 원래 401 에러를 그대로 넘김 (각 화면의 가드가 로그인/게스트 처리)
       }
     }
     return Promise.reject(error)
