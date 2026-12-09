@@ -29,6 +29,8 @@ export default function ThemeDownload() {
 
   const [platform, setPlatform] = useState<Platform>("ANDROID");
   const [downloadedPlatform, setDownloadedPlatform] = useState<Platform | null>(null);
+  // 진행 중일 때 빌드 단계인지, 빌드가 끝나 다운로드 단계인지
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const { data: loadedTheme, isLoading, isError } = useTheme(themeId);
   const { data: me } = useMe();
@@ -47,7 +49,9 @@ export default function ThemeDownload() {
   }, [loadedTheme, applyServerTheme]);
 
   const phase = downloadTheme.isPending
-    ? "building"
+    ? isDownloading
+      ? "downloading"
+      : "building"
     : downloadTheme.isSuccess
       ? "success"
       : downloadTheme.isError
@@ -58,8 +62,9 @@ export default function ThemeDownload() {
   const handleDownload = () => {
     if (themeId === undefined) return;
     const target = platform;
+    setIsDownloading(false);
     downloadTheme.mutate(
-      { themeId, platform: target },
+      { themeId, platform: target, onDownloading: () => setIsDownloading(true) },
       {
         onSuccess: (url) => {
           setDownloadedPlatform(target);
@@ -85,6 +90,7 @@ export default function ThemeDownload() {
   const TITLES = {
     confirm: "테마를 다운로드 하시겠습니까?",
     building: "테마 빌드 중 ...",
+    downloading: "테마 다운로드 중 ...",
     success: "테마 다운로드가 완료되었습니다!",
     failed: "테마 빌드를 실패했습니다!",
   } as const;

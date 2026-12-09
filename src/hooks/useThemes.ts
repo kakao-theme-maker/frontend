@@ -135,12 +135,14 @@ export function useSaveTheme() {
 // - 링크는 발급 후 48시간만 유효하므로 저장·캐시하지 않고 다운로드할 때마다 새로 발급
 export function useDownloadTheme() {
   return useMutation({
-    mutationFn: async ({ themeId, platform }: { themeId: number; platform: Platform }) => {
+    // onDownloading: 빌드 성공 후 다운로드 주소를 받기 시작할 때 호출 (화면의 "다운로드 중" 단계 표시용)
+    mutationFn: async ({ themeId, platform, onDownloading }: { themeId: number; platform: Platform; onDownloading?: () => void }) => {
       const { buildId } = await inStep("build", buildTheme(themeId, platform));
 
       for (let attempt = 0; attempt < BUILD_POLL_MAX; attempt++) {
         const build = await inStep("status", getThemeBuild(buildId));
         if (build.status === "SUCCESS") {
+          onDownloading?.();
           const { downloadUrl } = await inStep("download", getThemeDownload(themeId, platform));
           if (!downloadUrl) throw new Error("다운로드 주소를 받지 못했어요. 다시 시도해 주세요.");
           return downloadUrl;
