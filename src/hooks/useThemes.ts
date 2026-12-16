@@ -2,7 +2,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Platform, ThemeDetailResponse } from "@/api/types";
 import {
-  buildTheme, createTheme, deleteTheme, getTheme, getThemeBuild, getThemeDownload, getPublicThemes, getThemesByUser, updateTheme,
+  buildTheme, createTheme, deleteTheme, getTheme, getThemeBuild, getThemeDownload, getThemesByUser, updateTheme,
 } from "@/api/themes";
 import { MY_LIST_FETCH_SIZE } from "@/config/pagination";
 import { useThemeStore } from "@/store/customizeStore";
@@ -40,19 +40,6 @@ export function useMyThemes() {
     // 내 테마 목록 요청
     queryFn: () => getThemesByUser(publicUserId, { size: MY_LIST_FETCH_SIZE }),
     enabled: publicUserId !== "",
-    select: sortByLatest,
-  });
-}
-
-// 홈에서 보여줄 공개 테마를 받아오는 개수 (내 테마를 제외하고도 충분하도록 넉넉히)
-const PUBLIC_THEMES_FETCH_SIZE = 20;
-
-// 공개된 테마 목록(최신순) 조회 훅
-export function useAllThemes() {
-  return useQuery({
-    queryKey: ["themes", "public"],
-    // 공개 테마를 최신순으로 요청 (서버 기본 정렬은 오래된순)
-    queryFn: () => getPublicThemes({ size: PUBLIC_THEMES_FETCH_SIZE, sort: ["createdAt,desc"] }),
     select: sortByLatest,
   });
 }

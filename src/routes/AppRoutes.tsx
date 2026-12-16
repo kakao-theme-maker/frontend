@@ -43,9 +43,9 @@ export const router = createBrowserRouter(
           <Route path="/themes/:id/customize" element={<CustomizeMain />} />
           <Route path="/themes/:id/download" element={<ThemeDownload />} />
         </Route>
-      </Route>
 
-      <Route path="*" element={<NotFound />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
     </>,
   ),
 );

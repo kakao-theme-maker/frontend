@@ -5,14 +5,18 @@ import QueryStatus from "@/components/common/QueryStatus";
 import GuestHome from "@/components/home/GuestHome";
 import ModeCard from "@/components/home/ModeCard";
 import HomeHeader from "@/components/home/HomeHeader";
+import BoardLinkCard from "@/components/community/BoardLinkCard";
 import ThemeCard from "@/components/home/ThemeCard";
 import ThemeSection from "@/components/home/ThemeSection";
 import { CREATE_THEME_PATH, OTHERS_THEMES_SECTION } from "@/config/home";
 import useMe, { useMember } from "@/hooks/useMe";
-import { useAllThemes, useMyThemes } from "@/hooks/useThemes";
+import { useThemeBoardPreview } from "@/hooks/useThemeBoards";
+import { useMyThemes } from "@/hooks/useThemes";
 
 const RECENT_THEMES_COUNT = 8;
 const OTHER_THEMES_COUNT = 6;
+// 내 게시글을 빼고도 OTHER_THEMES_COUNT개가 남도록 넉넉히 받아옴
+const OTHER_BOARDS_FETCH_SIZE = 18;
 
 const MODE_DESCRIPTION = ["몇 번의 터치로", "나만의 테마를 완성하세요"];
 
@@ -20,11 +24,12 @@ const MODE_DESCRIPTION = ["몇 번의 터치로", "나만의 테마를 완성하
 function MemberHome() {
   const { data: me } = useMe();
   const myThemes = useMyThemes();
-  const allThemes = useAllThemes();
+  const otherBoards = useThemeBoardPreview(OTHER_BOARDS_FETCH_SIZE);
 
   const recentThemes = (myThemes.data ?? []).slice(0, RECENT_THEMES_COUNT);
-  const otherThemes = (allThemes.data ?? [])
-    .filter((theme) => theme.userEmail !== me?.userEmail)
+  // 다른 사람들의 테마는 공개 테마가 아니라 테마 게시글로 보여줌 (기획: 테마는 게시글로만 노출)
+  const othersBoards = (otherBoards.data ?? [])
+    .filter((board) => board.userEmail !== me?.userEmail)
     .slice(0, OTHER_THEMES_COUNT);
 
   return (
@@ -63,12 +68,18 @@ function MemberHome() {
 
       <ThemeSection
         {...OTHERS_THEMES_SECTION}
-        isLoading={allThemes.isLoading}
-        isError={allThemes.isError}
-        isEmpty={otherThemes.length === 0}
+        isLoading={otherBoards.isLoading}
+        isError={otherBoards.isError}
+        isEmpty={othersBoards.length === 0}
       >
-        {otherThemes.map((theme) => (
-          <ThemeCard key={theme.themeComponentId} theme={theme} />
+        {othersBoards.map((board) => (
+          <BoardLinkCard
+            key={board.postId}
+            postId={board.postId}
+            title={board.title}
+            likeCount={board.prefers}
+            image={board.previewImageUrl[0] || undefined}
+          />
         ))}
       </ThemeSection>
     </PageContainer>
