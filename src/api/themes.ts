@@ -5,10 +5,6 @@ import type {
   ThemeDetailResponse, ThemeDownloadResponse, ThemeUpdateRequest,
 } from './types'
 
-// 공개된 테마 목록 조회
-export const getPublicThemes = (params?: PageParams) =>
-  api.get<Theme[]>('/api/themes/public', { params }).then((response) => response.data)
-
 // 특정 유저의 테마 목록 조회
 export const getThemesByUser = (publicUserId: string, params?: PageParams) =>
   api.get<Theme[]>(`/api/themes/user/${encodeURIComponent(publicUserId)}`, { params }).then((response) => response.data)
