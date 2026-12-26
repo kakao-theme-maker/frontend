@@ -53,10 +53,10 @@ FE 함수는 `src/api`의 함수 이름이고, `없음`이면 FE에서 아직 �
 | 비밀번호 변경 | `PATCH /api/users/me/password` | `changePassword` | [user.md](user.md) |
 | 성별 수정 | `PATCH /api/users/me/gender` | 없음 | [user.md](user.md) |
 | 생년월일 수정 | `PATCH /api/users/me/birth` | 없음 | [user.md](user.md) |
-| 팔로워 목록 | `GET /api/users/{publicUserId}/followers` | 없음 | [user.md](user.md) |
-| 팔로잉 목록 | `GET /api/users/{publicUserId}/following` | 없음 | [user.md](user.md) |
-| 팔로우 | `PUT /api/users/{publicUserId}/follow` | 없음 | [user.md](user.md) |
-| 언팔로우 | `DELETE /api/users/{publicUserId}/follow` | 없음 | [user.md](user.md) |
+| 팔로워 목록 | `GET /api/users/{publicUserId}/followers` | `getFollowers` | [user.md](user.md) |
+| 팔로잉 목록 | `GET /api/users/{publicUserId}/following` | `getFollowing` | [user.md](user.md) |
+| 팔로우 | `PUT /api/users/{publicUserId}/follow` | `followUser` | [user.md](user.md) |
+| 언팔로우 | `DELETE /api/users/{publicUserId}/follow` | `unfollowUser` | [user.md](user.md) |
 | 새 테마 생성 | `POST /api/themes` | `createTheme` | [theme.md](theme.md) |
 | 테마 상세 조회 | `GET /api/themes/{themeComponentId}` | `getTheme` | [theme.md](theme.md) |
 | 테마 수정 | `PUT /api/themes/{themeComponentId}` | `updateTheme` | [theme.md](theme.md) |

@@ -1,0 +1,78 @@
+// src/components/mypage/FollowPanel.tsx
+import Button from "@/components/common/Button";
+import Card from "@/components/common/Card";
+import QueryStatus from "@/components/common/QueryStatus";
+import SearchField from "@/components/common/SearchField";
+import FollowUserRow from "@/components/mypage/FollowUserRow";
+import { useFollowList, useIsTogglingFollow } from "@/hooks/useFollows";
+import type { FollowListType } from "@/types/user";
+
+interface FollowPanelProps {
+  type: FollowListType;
+  publicUserId: string;
+}
+
+const LABELS = {
+  followers: { title: "팔로워 목록", search: "팔로워를 검색하세요", empty: "아직 팔로워가 없어요." },
+  following: { title: "팔로잉 목록", search: "팔로잉을 검색하세요", empty: "아직 팔로우한 사람이 없어요." },
+} as const;
+
+// 팔로워/팔로잉 목록 패널 컴포넌트
+export default function FollowPanel({ type, publicUserId }: FollowPanelProps) {
+  const query = useFollowList(type, publicUserId);
+  const isToggling = useIsTogglingFollow();
+  const users = query.data?.pages.flatMap((page) => page.content) ?? [];
+  const labels = LABELS[type];
+
+  // 다음 페이지 요청 (팔로잉을 해제했으면 서버 목록이 당겨져 건너뛰는 사람이 생기므로 먼저 새로 조회)
+  const handleLoadMore = async () => {
+    if (type === "following" && users.some((user) => !user.isFollowing)) {
+      const { isError } = await query.refetch();
+      if (isError) return;
+    }
+    query.fetchNextPage();
+  };
+
+  return (
+    <Card className="border border-muted lg:px-15">
+      <section aria-label={labels.title}>
+        {/* ⚠️ 목록 API에 이름 검색 파라미터가 없어 비활성 상태로 모양만 보여줌 (API가 추가되면 연결) */}
+        <SearchField
+          disabled
+          placeholder={labels.search}
+          aria-label={labels.search}
+          className="cursor-not-allowed opacity-60"
+        />
+
+        {users.length > 0 && (
+          <ul className="mt-6 flex flex-col gap-4">
+            {users.map((user) => (
+              <FollowUserRow key={user.publicUserId} user={user} disabled={query.isFetching} />
+            ))}
+          </ul>
+        )}
+
+        <QueryStatus
+          isLoading={query.isLoading}
+          isError={query.isError}
+          isEmpty={users.length === 0}
+          emptyMessage={labels.empty}
+        />
+
+        {query.hasNextPage && (
+          <div className="flex justify-center pt-8">
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={handleLoadMore}
+              disabled={query.isFetching || isToggling}
+            >
+              {query.isFetching ? "불러오는 중..." : "더 불러오기"}
+            </Button>
+          </div>
+        )}
+      </section>
+    </Card>
+  );
+}

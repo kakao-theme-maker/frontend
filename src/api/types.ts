@@ -30,6 +30,28 @@ export interface UserResponse {
 // 일부 사용자 API가 감싸서 내려주는 공통 응답 (CustomResponseUserResponseDto 등)
 export interface CustomResponse<T> { status: number; message: string; data: T }
 
+// Spring Data Page 응답 (목록 대부분은 배열만 오고, Page로 내려주는 API에만 사용)
+export interface PageResponse<T> {
+  content: T[]
+  totalElements: number
+  totalPages: number
+  number: number
+  size: number
+  numberOfElements: number
+  first: boolean
+  last: boolean
+  empty: boolean
+}
+
+// 팔로워/팔로잉 목록의 사용자 (GET /api/users/{publicUserId}/followers, /following)
+export interface FollowUser {
+  publicUserId: string
+  name: string | null
+  profileImage: string | null
+  // 내가 이 사용자를 팔로우하는지
+  isFollowing: boolean
+}
+
 // PATCH /api/users/me (생략하거나 null이면 기존 값 유지, introduce를 빈 문자열로 보내면 소개 비움)
 export interface UserProfileUpdateRequest { name?: string; introduce?: string }
 // PATCH /api/users/me/password

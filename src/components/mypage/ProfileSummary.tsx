@@ -1,17 +1,28 @@
 // src/components/mypage/ProfileSummary.tsx
 import Avatar from "@/components/common/Avatar";
-import type { UserProfile } from "@/types/user";
+import type { FollowListType, UserProfile } from "@/types/user";
 
 interface ProfileSummaryProps {
   user: UserProfile;
+  openList: FollowListType | null;
+  onToggleList: (type: FollowListType) => void;
+  disabled?: boolean;
 }
 
-// 프로필 요약(이름, 소개, 게시물/팔로워/팔로잉) 컴포넌트
-export default function ProfileSummary({ user }: ProfileSummaryProps) {
-  const stats = [
+interface Stat {
+  label: string;
+  value: number;
+  listType?: FollowListType;
+}
+
+const STAT_CLASS = "flex flex-col items-center gap-1";
+
+// 프로필 요약(이름, 소개, 게시물/팔로워/팔로잉) 컴포넌트 (팔로워/팔로잉을 누르면 목록 열기/닫기)
+export default function ProfileSummary({ user, openList, onToggleList, disabled = false }: ProfileSummaryProps) {
+  const stats: Stat[] = [
     { label: "게시물", value: user.postCount },
-    { label: "팔로워", value: user.followerCount },
-    { label: "팔로잉", value: user.followingCount },
+    { label: "팔로워", value: user.followerCount, listType: "followers" },
+    { label: "팔로잉", value: user.followingCount, listType: "following" },
   ];
 
   return (
@@ -27,16 +38,35 @@ export default function ProfileSummary({ user }: ProfileSummaryProps) {
         {user.bio && <p className="break-words text-sm sm:text-base">{user.bio}</p>}
       </div>
 
-      <dl className="mt-8 flex justify-center gap-8 sm:gap-12">
-        {stats.map(({ label, value }) => (
-          <div key={label} className="flex flex-col-reverse items-center gap-1">
-            <dt className="text-sm">{label}</dt>
-            <dd className="text-lg font-bold sm:text-xl">
-              {value.toLocaleString("ko-KR")}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <ul className="mt-8 flex justify-center gap-8 sm:gap-12">
+        {stats.map(({ label, value, listType }) => {
+          const content = (
+            <>
+              <span className="text-lg font-bold sm:text-xl">{value.toLocaleString("ko-KR")}</span>
+              <span className="text-sm">{label}</span>
+            </>
+          );
+
+          return (
+            <li key={label}>
+              {listType ? (
+                <button
+                  type="button"
+                  onClick={() => onToggleList(listType)}
+                  disabled={disabled}
+                  aria-expanded={openList === listType}
+                  className={`${STAT_CLASS} rounded-lg transition-colors enabled:hover:text-primary
+                    ${openList === listType ? "text-primary" : ""}`}
+                >
+                  {content}
+                </button>
+              ) : (
+                <div className={STAT_CLASS}>{content}</div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </>
   );
 }

@@ -25,3 +25,8 @@ dist-ssr
 
 # config files
 .env
+figmaCss.txt
+figmaSvg.txt
+
+# design
+docs/design

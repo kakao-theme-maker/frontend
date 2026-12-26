@@ -1,7 +1,8 @@
 // src/api/users.ts
 import { api } from './client'
 import type {
-  ChangePasswordRequest, CustomResponse, UserPost, UserPostParams, UserProfileUpdateRequest, UserResponse,
+  ChangePasswordRequest, CustomResponse, FollowUser, PageParams, PageResponse, UserPost, UserPostParams,
+  UserProfileUpdateRequest, UserResponse,
 } from './types'
 
 // 현재 로그인한 사용자 정보 조회
@@ -22,6 +23,22 @@ export const updateUserProfileImage = (file: File) => {
 // 비밀번호 변경 (현재 비밀번호 + 새 비밀번호)
 export const changePassword = (body: ChangePasswordRequest) =>
   api.patch<string>('/api/users/me/password', body).then((response) => response.data)
+
+// 사용자를 팔로우하는 사람 목록 조회 (최근 팔로우 순 고정)
+export const getFollowers = (publicUserId: string, params?: Omit<PageParams, 'sort'>) =>
+  api.get<PageResponse<FollowUser>>(`/api/users/${publicUserId}/followers`, { params }).then((response) => response.data)
+
+// 사용자가 팔로우하는 사람 목록 조회 (최근 팔로우 순 고정)
+export const getFollowing = (publicUserId: string, params?: Omit<PageParams, 'sort'>) =>
+  api.get<PageResponse<FollowUser>>(`/api/users/${publicUserId}/following`, { params }).then((response) => response.data)
+
+// 팔로우
+export const followUser = (publicUserId: string) =>
+  api.put<void>(`/api/users/${publicUserId}/follow`).then((response) => response.data)
+
+// 팔로우 해제
+export const unfollowUser = (publicUserId: string) =>
+  api.delete<void>(`/api/users/${publicUserId}/follow`).then((response) => response.data)
 
 // 내가 작성한 게시글 목록 조회
 export const getMyUploadPosts = (params?: UserPostParams) =>
