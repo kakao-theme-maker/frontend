@@ -1,13 +1,14 @@
 // src/pages/MyPage.tsx
 import { useState } from "react";
 import Card from "@/components/common/Card";
+import FollowPanel from "@/components/mypage/FollowPanel";
 import PasswordEditForm from "@/components/mypage/PasswordEditForm";
 import PillButton from "@/components/mypage/PillButton";
 import ProfileEditForm from "@/components/mypage/ProfileEditForm";
 import ProfileSummary from "@/components/mypage/ProfileSummary";
 import SettingRow from "@/components/mypage/SettingRow";
 import type { UserProfileUpdateRequest } from "@/api/types";
-import type { ProfileFormValues } from "@/types/user";
+import type { FollowListType, ProfileFormValues } from "@/types/user";
 import PageContainer from "@/components/common/PageContainer";
 import PageTitle from "@/components/common/PageTitle";
 import QueryStatus from "@/components/common/QueryStatus";
@@ -20,9 +21,10 @@ type Mode = "view" | "editProfile" | "editPassword";
 
 const CARD_CLASS = "lg:px-15";
 
-// 마이페이지 (보기/프로필 수정/비밀번호 수정 모드 전환)
+// 마이페이지 (보기/프로필 수정/비밀번호 수정 모드 전환, 보기 모드에서 팔로워/팔로잉 목록 열기)
 export default function MyPage() {
   const [mode, setMode] = useState<Mode>("view");
+  const [followList, setFollowList] = useState<FollowListType | null>(null);
   const { data: me, isLoading, isError } = useMe();
   const updateProfile = useUpdateProfile();
   const updateImage = useUpdateProfileImage();
@@ -60,6 +62,11 @@ export default function MyPage() {
     });
   };
 
+  // 팔로워/팔로잉 목록 열기 (열려 있는 목록을 다시 누르면 닫기)
+  const handleToggleList = (type: FollowListType) => {
+    setFollowList((prev) => (prev === type ? null : type));
+  };
+
   // 로그아웃 요청
   const handleLogout = () => {
     logout.mutate(undefined, {
@@ -90,50 +97,61 @@ export default function MyPage() {
 
       <div className="mt-6 flex flex-col gap-4 sm:mt-8 sm:gap-5">
         <Card className={CARD_CLASS}>
-          <ProfileSummary user={user} />
+          <ProfileSummary
+            user={user}
+            openList={followList}
+            onToggleList={handleToggleList}
+            disabled={mode !== "view"}
+          />
         </Card>
 
-        {mode === "editProfile" ? (
-          <>
-            <Card className={CARD_CLASS}>
-              <div className="mb-6 sm:mb-8">
-                <ProfileImageEditor
-                  src={user.profileImage}
-                  name={user.name}
-                  uploading={updateImage.isPending}
-                  onSelect={handleImageSelect}
-                />
-              </div>
-              <ProfileEditForm
-                defaultValues={{ name: user.name, bio: user.bio }}
-                onSubmit={handleProfileSubmit}
-              />
-            </Card>
-            <Card className={CARD_CLASS}>
-              <SettingRow
-                label="비밀번호 수정"
-                actionLabel="수정하기"
-                onAction={() => setMode("editPassword")}
-              />
-            </Card>
-          </>
+        {followList ? (
+          <FollowPanel key={followList} type={followList} publicUserId={me.publicUserId} />
         ) : (
           <>
-            <PillButton onClick={() => setMode("editProfile")}>기본 정보 수정하기</PillButton>
-            {mode === "editPassword" && (
-              <Card className={CARD_CLASS}>
-                <PasswordEditForm onSubmit={handlePasswordSubmit} />
-              </Card>
+            {mode === "editProfile" ? (
+              <>
+                <Card className={CARD_CLASS}>
+                  <div className="mb-6 sm:mb-8">
+                    <ProfileImageEditor
+                      src={user.profileImage}
+                      name={user.name}
+                      uploading={updateImage.isPending}
+                      onSelect={handleImageSelect}
+                    />
+                  </div>
+                  <ProfileEditForm
+                    defaultValues={{ name: user.name, bio: user.bio }}
+                    onSubmit={handleProfileSubmit}
+                  />
+                </Card>
+                <Card className={CARD_CLASS}>
+                  <SettingRow
+                    label="비밀번호 수정"
+                    actionLabel="수정하기"
+                    onAction={() => setMode("editPassword")}
+                  />
+                </Card>
+              </>
+            ) : (
+              <>
+                <PillButton onClick={() => setMode("editProfile")}>기본 정보 수정하기</PillButton>
+                {mode === "editPassword" && (
+                  <Card className={CARD_CLASS}>
+                    <PasswordEditForm onSubmit={handlePasswordSubmit} />
+                  </Card>
+                )}
+              </>
             )}
+
+            <Card className={CARD_CLASS}>
+              <div className="flex flex-col gap-6 sm:gap-8">
+                <SettingRow label="로그아웃" actionLabel="로그아웃" onAction={handleLogout} />
+                <SettingRow label="회원탈퇴" actionLabel="회원탈퇴" danger onAction={handleWithdraw} />
+              </div>
+            </Card>
           </>
         )}
-
-        <Card className={CARD_CLASS}>
-          <div className="flex flex-col gap-6 sm:gap-8">
-            <SettingRow label="로그아웃" actionLabel="로그아웃" onAction={handleLogout} />
-            <SettingRow label="회원탈퇴" actionLabel="회원탈퇴" danger onAction={handleWithdraw} />
-          </div>
-        </Card>
       </div>
     </PageContainer>
   );

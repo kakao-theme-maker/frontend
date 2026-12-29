@@ -20,6 +20,7 @@ import {
   useDesignComponentImages, useToggleDesignBookmark, useToggleDesignCommentLike,
   useToggleDesignLike, useUpdateDesignComment,
 } from "@/hooks/useDesignBoards";
+import { useToggleFollow } from "@/hooks/useFollows";
 import useMe from "@/hooks/useMe";
 import useRequireLogin from "@/hooks/useRequireLogin";
 import { downloadImages } from "@/utils/download";
@@ -41,15 +42,13 @@ export default function AssetDetail() {
   const deleteComment = useDeleteDesignComment(id);
   const updateComment = useUpdateDesignComment(id);
   const toggleCommentLike = useToggleDesignCommentLike(id);
+  const toggleFollow = useToggleFollow();
 
   const mappings = post?.designComponentMappings;
   const componentIds = useMemo(() => (mappings ?? []).map((mapping) => mapping.designComponentId), [mappings]);
   const { imageById, isLoading: isImagesLoading } = useDesignComponentImages(componentIds);
 
   const [comment, setComment] = useState("");
-  // ⚠️ 팔로우 API(PUT/DELETE /api/users/{publicUserId}/follow)는 작성자의 publicUserId가 필요한데
-  // 게시글 응답에 없어서 아직 연결하지 못함 → 화면에서만 토글 (백엔드에 게시글 응답에 작성자 publicUserId 추가 요청 필요)
-  const [followOverride, setFollowOverride] = useState<boolean | null>(null);
 
   // typeCode -> 이미지 URL (게시글에 연결된 에셋만)
   const imageByTypeCode = useMemo(() => {
@@ -79,7 +78,6 @@ export default function AssetDetail() {
     );
   }
 
-  const isFollowing = followOverride ?? post.following;
   const isMyPost = me?.userEmail === post.userEmail;
 
   // 이미지가 하나라도 있는 묶음만 카드로 보여줌
@@ -96,6 +94,11 @@ export default function AssetDetail() {
           .map((typeCode) => ({ url: imageByTypeCode[typeCode], filename: `${typeCode}.png` })),
       ),
     );
+
+  // 작성자 팔로우 또는 팔로우 해제 요청
+  const handleToggleFollow = () => {
+    toggleFollow.mutate({ publicUserId: post.authorPublicId, isFollowing: post.following });
+  };
 
   // 댓글 등록 후 입력창 비우기
   const handleSubmitComment = () => {
@@ -122,9 +125,10 @@ export default function AssetDetail() {
             <Button
               size="lg"
               rounded="full"
-              onClick={() => requireLogin(() => setFollowOverride(!isFollowing))}
+              onClick={() => requireLogin(handleToggleFollow)}
+              disabled={toggleFollow.isPending}
             >
-              {isFollowing ? "팔로잉" : "팔로우"}
+              {post.following ? "팔로잉" : "팔로우"}
             </Button>
           )}
         </div>

@@ -30,6 +30,32 @@ export interface UserResponse {
 // 일부 사용자 API가 감싸서 내려주는 공통 응답 (CustomResponseUserResponseDto 등)
 export interface CustomResponse<T> { status: number; message: string; data: T }
 
+// Spring Data Page 응답 (목록 대부분은 배열만 오고, Page로 내려주는 API에만 사용)
+export interface PageResponse<T> {
+  content: T[]
+  totalElements: number
+  totalPages: number
+  number: number
+  size: number
+  numberOfElements: number
+  first: boolean
+  last: boolean
+  empty: boolean
+}
+
+// 팔로워/팔로잉 목록의 사용자 (GET /api/users/{publicUserId}/followers, /following)
+export interface FollowUser {
+  publicUserId: string
+  name: string | null
+  profileImage: string | null
+  // 내가 이 사용자를 팔로우하는지
+  isFollowing: boolean
+}
+// 팔로워/팔로잉 목록 조회 파라미터 (정렬은 최근 팔로우 순 고정, keyword는 이름 부분 일치)
+export interface FollowListParams extends Omit<PageParams, 'sort'> {
+  keyword?: string
+}
+
 // PATCH /api/users/me (생략하거나 null이면 기존 값 유지, introduce를 빈 문자열로 보내면 소개 비움)
 export interface UserProfileUpdateRequest { name?: string; introduce?: string }
 // PATCH /api/users/me/password
@@ -238,6 +264,8 @@ export interface ThemeBoardDetail {
   themeComponentId: number
   userEmail: string
   userName: string
+  // 작성자의 공개 ID (팔로우 API에 사용)
+  authorPublicId: string
   createdAt: string
   previewImageUrl: string[]
   prefers: number
@@ -290,6 +318,8 @@ export interface DesignBoardDetail {
   content: string
   userEmail: string
   userName: string
+  // 작성자의 공개 ID (팔로우 API에 사용)
+  authorPublicId: string
   createdAt: string
   previewImageUrl: string[]
   prefers: number
