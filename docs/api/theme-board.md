@@ -57,7 +57,6 @@
 `GET /api/theme-boards/{postId}`
 
 - **권한**: 전체. `withImages` 등 쿼리를 붙이면 USER 이상이 필요하다.
-- **주의할 점**: 작성자의 공개 ID가 없어 이 응답만으로는 팔로우 API를 부를 수 없다.
 - **BE 위치**: `ThemeBoardController#findThemeBoardByPostId`, `ThemeBoardTransactionService#findThemeBoardDetail`, `ThemeBoardDetailDto`, `ThemeDesignAssetDto`
 
 **요청**
@@ -76,6 +75,7 @@
 | themeComponentId | number | 아니오 | |
 | userEmail | string | 아니오 | 작성자 이메일 |
 | userName | string | 예 | 작성자 이름 |
+| authorPublicId | string | 아니오 | 작성자의 공개 ID. 팔로우 API에 쓴다 |
 | profileImage | string | 예 | 작성자 프로필 이미지 |
 | createdAt | string | 아니오 | `YYYY-MM-DD` |
 | previewImageUrl | string[] | 아니오 | 0개 또는 1개 |

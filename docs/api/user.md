@@ -150,10 +150,15 @@
 `GET /api/users/{publicUserId}/followers`
 
 - **권한**: USER 이상
-- **주의할 점**: 최근 팔로우 순으로 고정이다. `size`는 100을 넘으면 100으로 처리한다.
+- **주의할 점**: 최근 팔로우 순으로 고정이다. `size`는 100을 넘으면 100으로 처리한다. `keyword`를 보내면 일치하는 사용자만 나오고, `totalElements` 등 페이징 정보도 검색 결과 기준이다.
 - **BE 위치**: `FollowController#findFollowers`, `FollowService#findFollowers`, `FollowUserResponseDto`
 
-**요청**: `page`, `size`
+**요청**
+
+| 필드 | 위치 | 타입 | 필수 | 설명, 제한 |
+| ---- | ---- | ---- | ---- | ---------- |
+| keyword | query | string | 아니오 | 이름에서 찾는다. 부분 일치, 대소문자 무시, 앞뒤 공백 무시. 비어 있으면 전체 조회 |
+| page, size | query | number | 아니오 | `size` 기본값 20 |
 
 **응답** (200, `Page`)
 

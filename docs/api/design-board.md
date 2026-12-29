@@ -40,7 +40,7 @@
 `GET /api/design-boards/{postId}`
 
 - **권한**: 전체
-- **주의할 점**: `previewImageUrl`은 첫 번째가 대표 이미지이고 그 뒤가 에셋 이미지다. 에셋 이미지의 순서는 정해져 있지 않고 URL만으로는 어떤 에셋인지 알 수 없다. 에셋별 이미지는 `designComponentMappings`의 ID로 디자인 컴포넌트를 조회해 얻는다. 작성자의 공개 ID는 없다.
+- **주의할 점**: `previewImageUrl`은 첫 번째가 대표 이미지이고 그 뒤가 에셋 이미지다. 에셋 이미지의 순서는 정해져 있지 않고 URL만으로는 어떤 에셋인지 알 수 없다. 에셋별 이미지는 `designComponentMappings`의 ID로 디자인 컴포넌트를 조회해 얻는다.
 - **BE 위치**: `DesignBoardController#findDesignBoardDetail`, `DesignBoardTransactionService#findDesignBoardDetail`, `DesignBoardDetailDto`
 
 **응답** (200)
@@ -52,6 +52,7 @@
 | content | string | 예 | |
 | userEmail | string | 아니오 | 작성자 이메일 |
 | userName | string | 예 | 작성자 이름 |
+| authorPublicId | string | 아니오 | 작성자의 공개 ID. 팔로우 API에 쓴다 |
 | profileImage | string | 예 | 작성자 프로필 이미지 |
 | createdAt | string | 아니오 | `YYYY-MM-DD` |
 | previewImageUrl | string[] | 아니오 | |
