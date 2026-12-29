@@ -1,9 +1,11 @@
 // src/components/mypage/FollowPanel.tsx
+import { useState } from "react";
 import Button from "@/components/common/Button";
 import Card from "@/components/common/Card";
 import QueryStatus from "@/components/common/QueryStatus";
 import SearchField from "@/components/common/SearchField";
 import FollowUserRow from "@/components/mypage/FollowUserRow";
+import useDebouncedValue from "@/hooks/useDebouncedValue";
 import { useFollowList, useIsTogglingFollow } from "@/hooks/useFollows";
 import type { FollowListType } from "@/types/user";
 
@@ -17,9 +19,11 @@ const LABELS = {
   following: { title: "팔로잉 목록", search: "팔로잉을 검색하세요", empty: "아직 팔로우한 사람이 없어요." },
 } as const;
 
-// 팔로워/팔로잉 목록 패널 컴포넌트
+// 팔로워/팔로잉 목록 패널 컴포넌트 (이름 검색, 더 불러오기)
 export default function FollowPanel({ type, publicUserId }: FollowPanelProps) {
-  const query = useFollowList(type, publicUserId);
+  const [keyword, setKeyword] = useState("");
+  const debouncedKeyword = useDebouncedValue(keyword.trim());
+  const query = useFollowList(type, publicUserId, debouncedKeyword);
   const isToggling = useIsTogglingFollow();
   const users = query.data?.pages.flatMap((page) => page.content) ?? [];
   const labels = LABELS[type];
@@ -36,12 +40,11 @@ export default function FollowPanel({ type, publicUserId }: FollowPanelProps) {
   return (
     <Card className="border border-muted lg:px-15">
       <section aria-label={labels.title}>
-        {/* ⚠️ 목록 API에 이름 검색 파라미터가 없어 비활성 상태로 모양만 보여줌 (API가 추가되면 연결) */}
         <SearchField
-          disabled
+          value={keyword}
+          onChange={(event) => setKeyword(event.target.value)}
           placeholder={labels.search}
           aria-label={labels.search}
-          className="cursor-not-allowed opacity-60"
         />
 
         {users.length > 0 && (
@@ -56,7 +59,7 @@ export default function FollowPanel({ type, publicUserId }: FollowPanelProps) {
           isLoading={query.isLoading}
           isError={query.isError}
           isEmpty={users.length === 0}
-          emptyMessage={labels.empty}
+          emptyMessage={debouncedKeyword ? "검색 결과가 없어요." : labels.empty}
         />
 
         {query.hasNextPage && (

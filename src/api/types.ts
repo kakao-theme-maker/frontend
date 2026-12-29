@@ -51,6 +51,10 @@ export interface FollowUser {
   // 내가 이 사용자를 팔로우하는지
   isFollowing: boolean
 }
+// 팔로워/팔로잉 목록 조회 파라미터 (정렬은 최근 팔로우 순 고정, keyword는 이름 부분 일치)
+export interface FollowListParams extends Omit<PageParams, 'sort'> {
+  keyword?: string
+}
 
 // PATCH /api/users/me (생략하거나 null이면 기존 값 유지, introduce를 빈 문자열로 보내면 소개 비움)
 export interface UserProfileUpdateRequest { name?: string; introduce?: string }
@@ -260,6 +264,8 @@ export interface ThemeBoardDetail {
   themeComponentId: number
   userEmail: string
   userName: string
+  // 작성자의 공개 ID (팔로우 API에 사용)
+  authorPublicId: string
   createdAt: string
   previewImageUrl: string[]
   prefers: number
@@ -312,6 +318,8 @@ export interface DesignBoardDetail {
   content: string
   userEmail: string
   userName: string
+  // 작성자의 공개 ID (팔로우 API에 사용)
+  authorPublicId: string
   createdAt: string
   previewImageUrl: string[]
   prefers: number

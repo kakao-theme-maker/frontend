@@ -106,7 +106,7 @@ export default function MyPage() {
         </Card>
 
         {followList ? (
-          <FollowPanel type={followList} publicUserId={me.publicUserId} />
+          <FollowPanel key={followList} type={followList} publicUserId={me.publicUserId} />
         ) : (
           <>
             {mode === "editProfile" ? (

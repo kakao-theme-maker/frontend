@@ -1,7 +1,7 @@
 // src/api/users.ts
 import { api } from './client'
 import type {
-  ChangePasswordRequest, CustomResponse, FollowUser, PageParams, PageResponse, UserPost, UserPostParams,
+  ChangePasswordRequest, CustomResponse, FollowListParams, FollowUser, PageResponse, UserPost, UserPostParams,
   UserProfileUpdateRequest, UserResponse,
 } from './types'
 
@@ -25,11 +25,11 @@ export const changePassword = (body: ChangePasswordRequest) =>
   api.patch<string>('/api/users/me/password', body).then((response) => response.data)
 
 // 사용자를 팔로우하는 사람 목록 조회 (최근 팔로우 순 고정)
-export const getFollowers = (publicUserId: string, params?: Omit<PageParams, 'sort'>) =>
+export const getFollowers = (publicUserId: string, params?: FollowListParams) =>
   api.get<PageResponse<FollowUser>>(`/api/users/${publicUserId}/followers`, { params }).then((response) => response.data)
 
 // 사용자가 팔로우하는 사람 목록 조회 (최근 팔로우 순 고정)
-export const getFollowing = (publicUserId: string, params?: Omit<PageParams, 'sort'>) =>
+export const getFollowing = (publicUserId: string, params?: FollowListParams) =>
   api.get<PageResponse<FollowUser>>(`/api/users/${publicUserId}/following`, { params }).then((response) => response.data)
 
 // 팔로우

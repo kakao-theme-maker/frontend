@@ -15,6 +15,7 @@ import CommentItem from "@/components/community/CommentItem";
 import PostDeleted from "@/components/community/PostDeleted";
 import ThemePostPreview from "@/components/community/ThemePostPreview";
 import ThemeSelectCard from "@/components/community/ThemeSelectedCard";
+import { useToggleFollow } from "@/hooks/useFollows";
 import useMe from "@/hooks/useMe";
 import { useDeletePost } from "@/hooks/useMyPosts";
 import useRequireLogin from "@/hooks/useRequireLogin";
@@ -45,11 +46,9 @@ export default function Detail() {
   const deleteComment = useDeleteComment(id);
   const updateComment = useUpdateComment(id);
   const toggleCommentLike = useToggleCommentLike(id);
+  const toggleFollow = useToggleFollow();
 
   const [comment, setComment] = useState("");
-  // ⚠️ 팔로우 API(PUT/DELETE /api/users/{publicUserId}/follow)는 작성자의 publicUserId가 필요한데
-  // 게시글 응답에 없어서 아직 연결하지 못함 → 화면에서만 토글 (백엔드에 게시글 응답에 작성자 publicUserId 추가 요청 필요)
-  const [followOverride, setFollowOverride] = useState<boolean | null>(null);
 
   // 이미 삭제된(없는) 게시글 주소로 들어오면 삭제 안내를 보여줌
   if (!post && isAxiosError(error) && error.response?.status === 404) {
@@ -68,7 +67,6 @@ export default function Detail() {
     );
   }
 
-  const isFollowing = followOverride ?? post.following;
   const isMyPost = me?.userEmail === post.userEmail;
 
   // 내 게시글 삭제 확인 후 요청, 성공하면 삭제 완료 페이지로 이동
@@ -78,6 +76,17 @@ export default function Detail() {
       onSuccess: () => navigate("/community/deleted", { replace: true }),
       onError: () => window.alert("게시글 삭제에 실패했어요. 다시 시도해 주세요."),
     });
+  };
+
+  // 작성자 팔로우 또는 팔로우 해제 요청
+  const handleToggleFollow = () => {
+    toggleFollow.mutate(
+      { publicUserId: post.authorPublicId, isFollowing: post.following },
+      {
+        onError: () =>
+          window.alert(`${post.following ? "팔로우 해제" : "팔로우"}에 실패했어요. 다시 시도해 주세요.`),
+      },
+    );
   };
 
   // 댓글 등록 후 입력창 비우기
@@ -117,9 +126,10 @@ export default function Detail() {
           <Button
             size="lg"
             rounded="full"
-            onClick={() => requireLogin(() => setFollowOverride(!isFollowing))}
+            onClick={() => requireLogin(handleToggleFollow)}
+            disabled={toggleFollow.isPending}
           >
-            {isFollowing ? "팔로잉" : "팔로우"}
+            {post.following ? "팔로잉" : "팔로우"}
           </Button>
         )}
       </div>
