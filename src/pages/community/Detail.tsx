@@ -80,13 +80,7 @@ export default function Detail() {
 
   // 작성자 팔로우 또는 팔로우 해제 요청
   const handleToggleFollow = () => {
-    toggleFollow.mutate(
-      { publicUserId: post.authorPublicId, isFollowing: post.following },
-      {
-        onError: () =>
-          window.alert(`${post.following ? "팔로우 해제" : "팔로우"}에 실패했어요. 다시 시도해 주세요.`),
-      },
-    );
+    toggleFollow.mutate({ publicUserId: post.authorPublicId, isFollowing: post.following });
   };
 
   // 댓글 등록 후 입력창 비우기

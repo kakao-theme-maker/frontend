@@ -25,7 +25,9 @@ export default function FollowPanel({ type, publicUserId }: FollowPanelProps) {
   const debouncedKeyword = useDebouncedValue(keyword.trim());
   const query = useFollowList(type, publicUserId, debouncedKeyword);
   const isToggling = useIsTogglingFollow();
-  const users = query.data?.pages.flatMap((page) => page.content) ?? [];
+  const loadedUsers = query.data?.pages.flatMap((page) => page.content) ?? [];
+  // 더 불러오는 사이 새 팔로우가 생기면 목록이 밀려 같은 사람이 다음 페이지에 또 오므로 중복 제거
+  const users = [...new Map(loadedUsers.map((user) => [user.publicUserId, user])).values()];
   const labels = LABELS[type];
 
   // 다음 페이지 요청 (팔로잉을 해제했으면 서버 목록이 당겨져 건너뛰는 사람이 생기므로 먼저 새로 조회)

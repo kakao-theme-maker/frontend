@@ -21,13 +21,7 @@ export default function FollowUserRow({ user, disabled }: FollowUserRowProps) {
 
   // 팔로우 또는 팔로우 해제 요청
   const handleToggle = () => {
-    toggleFollow.mutate(
-      { publicUserId, isFollowing },
-      {
-        onError: () =>
-          window.alert(`${isFollowing ? "팔로우 해제" : "팔로우"}에 실패했어요. 다시 시도해 주세요.`),
-      },
-    );
+    toggleFollow.mutate({ publicUserId, isFollowing });
   };
 
   return (
