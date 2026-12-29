@@ -38,7 +38,7 @@ export default function ProfileSummary({ user, openList, onToggleList, disabled 
         {user.bio && <p className="break-words text-sm sm:text-base">{user.bio}</p>}
       </div>
 
-      <ul className="mt-8 flex justify-center gap-8 sm:gap-12">
+      <ul className="mt-8 flex justify-center gap-8 border-t border-primary-soft pt-8 sm:gap-12">
         {stats.map(({ label, value, listType }) => {
           const content = (
             <>
