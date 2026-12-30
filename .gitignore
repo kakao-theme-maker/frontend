@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# config files
+.env
+.claude/settings.json
+# design
+docs/design
