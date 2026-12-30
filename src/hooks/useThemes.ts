@@ -117,11 +117,13 @@ export function useSaveTheme() {
         });
       }
 
+      // 아래에서 기본 이미지를 기다리는 동안 편집해도 파일과 인셋이 어긋나지 않도록 같은 시점의 값을 씀
       const pending = usePendingImageStore.getState();
+      const { theme } = useThemeStore.getState();
       try {
         const files = { ...pending.files, ...(await getEditedDefaultBubbles(base)) };
         const body = toThemeUpdateRequest(
-          useThemeStore.getState().theme,
+          theme,
           themeName,
           { files, removed: pending.removed },
           base,

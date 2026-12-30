@@ -48,10 +48,21 @@ export default function BubbleImageField({
 }: BubbleImageFieldProps) {
   const { url } = parseAsset(value.image);
   const size = useImageSize(url);
+  const pendingFile = usePendingImageStore((state) => state.files[typeCode]);
+  const isRemoved = usePendingImageStore((state) => state.removed.includes(typeCode));
 
   // 이미지 주소와 인셋을 한 번에 저장
   const save = (nextUrl: string, inset: Inset) =>
     onChange({ image: formatAsset(nextUrl, inset.stretchX, inset.stretchY), insets: formatEdgeInsets(inset) });
+
+  // 읽지 못한 파일을 버리고, 저장 대기 상태를 파일을 고르기 전으로 되돌림
+  const restorePending = () =>
+    usePendingImageStore.setState((state) => {
+      const files = { ...state.files };
+      if (pendingFile) files[typeCode] = pendingFile;
+      else delete files[typeCode];
+      return { files, removed: isRemoved ? [...state.removed, typeCode] : state.removed };
+    });
 
   // 새 이미지로 바꾸면 크기가 달라질 수 있으므로 인셋을 새 이미지 크기에 맞춰 변환
   const handleImageChange = async (nextUrl: string) => {
@@ -62,9 +73,7 @@ export default function BubbleImageField({
         : scaleInset(toInset(defaultValue), DEFAULT_BUBBLE_SIZE, nextSize);
       save(nextUrl, inset);
     } catch {
-      // 읽지 못한 파일이 저장 때 서버로 가지 않도록 함께 비움
-      usePendingImageStore.getState().markRemoved(typeCode);
-      onChange({ image: "", insets: value.insets });
+      restorePending();
       window.alert("이미지를 읽지 못했어요. 다른 PNG 파일을 올려 주세요.");
     }
   };
