@@ -40,7 +40,7 @@ export default function PasscodeScreenPreview() {
         <div className="grid grid-cols-3 gap-x-10">
           {KEYS.map((key, index) => (
             <div key={index} className="relative" style={{ color: passcode.keypadTextColor }}>
-              {index === 4 && (
+              {index === 4 && passcode.keypadPressed && (
                 <img src={passcode.keypadPressed} className="absolute inset-0 w-full h-full object-contain" />
               )}
               <PreviewKeypadNumber value={key} />

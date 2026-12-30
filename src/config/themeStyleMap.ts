@@ -54,7 +54,6 @@ interface ImageMapping {
 }
 
 // 스토어의 이미지 값 ↔ 서버 typeCode 매핑
-// ⚠️ passcode.keypadPressed(키패드 눌림 이미지)는 서버에 대응하는 typeCode가 없어 저장되지 않음
 export const IMAGE_TYPE_MAP: ImageMapping[] = [
   { section: "common", key: "icon", typeCode: "commonIcoTheme" },
   { section: "common", key: "mainBGImage", typeCode: "mainviewStylePrimaryBackgroundImage" },
@@ -85,6 +84,8 @@ export const IMAGE_TYPE_MAP: ImageMapping[] = [
   { section: "passcode", key: "codeImage02Selected", typeCode: "passcodeStyleBulletSelectedSecondImage" },
   { section: "passcode", key: "codeImage03Selected", typeCode: "passcodeStyleBulletSelectedThirdImage" },
   { section: "passcode", key: "codeImage04Selected", typeCode: "passcodeStyleBulletSelectedFourthImage" },
+  // iOS 테마에만 쓰이는 이미지
+  { section: "passcode", key: "keypadPressed", typeCode: "passcodeStyleKeypadPressedImage" },
 ];
 
 // 스토어의 이미지 항목에 해당하는 서버 typeCode 조회 (없으면 빈 문자열)

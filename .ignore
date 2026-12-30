@@ -1,0 +1,2 @@
+# docs/design은 git에서 제외하되, 편집기 @ 멘션 추천에는 나오게 함
+!docs/design/

@@ -5,8 +5,10 @@ import {
   buildTheme, createTheme, deleteTheme, getTheme, getThemeBuild, getThemeDownload, getThemesByUser, updateTheme,
 } from "@/api/themes";
 import { MY_LIST_FETCH_SIZE } from "@/config/pagination";
+import { IMAGE_TYPE_MAP } from "@/config/themeStyleMap";
 import { useThemeStore } from "@/store/customizeStore";
 import { usePendingImageStore } from "@/store/pendingImageStore";
+import { parseAsset } from "@/utils/bubbleStyle";
 import { sortByLatest } from "@/utils/sort";
 import { toThemeUpdateRequest } from "@/utils/themeRequest";
 import useMe from "./useMe";
@@ -65,6 +67,28 @@ export function useTheme(themeId?: number) {
   });
 }
 
+// 기본 말풍선의 인셋만 바꾼 경우, 화면에 보이는 기본 이미지를 함께 올릴 파일로 준비
+// (서버의 기본 말풍선은 인셋이 없고 화면과 이미지 크기가 달라서, 인셋만 보내면 위치가 어긋남)
+async function getEditedDefaultBubbles(base: ThemeDetailResponse): Promise<Record<string, File>> {
+  const { bubble } = useThemeStore.getState().theme;
+  const defaultBubble = useThemeStore.getInitialState().theme.bubble;
+  const { files, removed } = usePendingImageStore.getState();
+  const result: Record<string, File> = {};
+
+  for (const { section, key, typeCode, insetKey } of IMAGE_TYPE_MAP) {
+    if (section !== "bubble" || insetKey === undefined) continue;
+    const imageKey = key as keyof typeof bubble;
+    const insetsKey = insetKey as keyof typeof bubble;
+    const { url } = parseAsset(bubble[imageKey]);
+    const isEdited = bubble[imageKey] !== defaultBubble[imageKey] || bubble[insetsKey] !== defaultBubble[insetsKey];
+    if (!url || !isEdited || base.typeCodes[typeCode]?.inset || typeCode in files || removed.includes(typeCode)) continue;
+
+    const blob = await fetch(url).then((response) => response.blob());
+    result[typeCode] = new File([blob], `${typeCode}.png`, { type: "image/png" });
+  }
+  return result;
+}
+
 const BUILD_POLL_INTERVAL = 2000;
 const BUILD_POLL_MAX = 90;
 
@@ -93,16 +117,19 @@ export function useSaveTheme() {
         });
       }
 
+      // 아래에서 기본 이미지를 기다리는 동안 편집해도 파일과 인셋이 어긋나지 않도록 같은 시점의 값을 씀
       const pending = usePendingImageStore.getState();
-      const body = toThemeUpdateRequest(
-        useThemeStore.getState().theme,
-        themeName,
-        { files: pending.files, removed: pending.removed },
-        base,
-      );
+      const { theme } = useThemeStore.getState();
       try {
+        const files = { ...pending.files, ...(await getEditedDefaultBubbles(base)) };
+        const body = toThemeUpdateRequest(
+          theme,
+          themeName,
+          { files, removed: pending.removed },
+          base,
+        );
         // 서버가 검증·저장에 실패하면 수정 내용 전체를 롤백하므로, 성공했을 때만 보관 중인 이미지 변경분을 비움
-        await updateTheme(id, body, pending.files);
+        await updateTheme(id, body, files);
       } catch (error) {
         // 롤백 대상은 수정 요청뿐이라, 방금 새로 만든 테마는 서버에 남음 -> 재시도 때 빈 테마가 쌓이지 않게 정리
         if (isNewTheme) await deleteTheme(id).catch(() => undefined);

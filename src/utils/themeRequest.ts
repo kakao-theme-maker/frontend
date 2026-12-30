@@ -57,13 +57,14 @@ export function toThemeUpdateRequest(
     }
 
     // 일반 이미지는 파일 part만으로 충분. 말풍선만 inset을 JSON으로 함께 보냄
-    if (insetKey === undefined || !(hasFile || linked)) continue;
+    // 서버에 인셋이 없는 기본 말풍선은 서버의 기본값을 그대로 쓰도록 보내지 않음
+    if (insetKey === undefined || !(hasFile || base.typeCodes[typeCode]?.inset)) continue;
 
     // 말풍선: 이미지를 바꾸지 않았어도 여백이 바뀌었을 수 있어서 항상 인셋을 함께 보냄
     const asset = parseAsset(read(theme, section, key));
     const { top, left, bottom, right } = parseEdgeInsets(read(theme, section, insetKey));
     typeCodes[typeCode] = {
-      inset: { top, left, bottom, right, stretchX: asset.width, stretchY: asset.height },
+      inset: { top, left, bottom, right, stretchX: asset.stretchX, stretchY: asset.stretchY },
     };
   }
 

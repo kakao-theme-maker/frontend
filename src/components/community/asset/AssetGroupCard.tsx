@@ -33,9 +33,26 @@ export default function AssetGroupCard({ group, images, onSave }: AssetGroupCard
         <img
           src={url}
           alt={group.label}
-          className="h-24 w-24 shrink-0 rounded-lg border border-slate-100 bg-slate-50 object-contain"
+          className={`w-24 shrink-0 rounded-lg border border-slate-100 bg-slate-50 ${group.tall ? "h-48 object-cover" : "h-24 object-contain"}`}
         />
         <span className="min-w-0 flex-1 truncate text-slate-700">{group.label}</span>
+        {saveButton}
+      </div>
+    );
+  }
+
+  // 이미지가 하나인 stack(탭 배경): 가로로 길게 보여주고, 흰색·투명 이미지도 보이도록 어두운 배경을 깖
+  if (group.typeCodes.length === 1) {
+    return (
+      <div className={`flex items-start justify-between gap-4 p-4 ${shell}`}>
+        <div className="min-w-0 flex-1">
+          <p className="text-slate-700">{group.label}</p>
+          <img
+            src={images[group.typeCodes[0]]}
+            alt={group.label}
+            className="mt-3 h-14 w-full rounded-lg bg-slate-500 object-cover"
+          />
+        </div>
         {saveButton}
       </div>
     );
@@ -57,7 +74,7 @@ export default function AssetGroupCard({ group, images, onSave }: AssetGroupCard
                 key={typeCode}
                 src={images[typeCode]}
                 alt={`${group.label} ${typeCode}`}
-                className={`w-full object-contain ${group.typeCodes.length === 1 ? "h-14 object-left" : "h-14"}`}
+                className="h-14 w-full object-contain"
               />
             ) : (
               <div key={typeCode} aria-hidden="true" className="h-14" />

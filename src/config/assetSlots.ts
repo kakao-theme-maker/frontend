@@ -6,6 +6,8 @@ export const ASSET_SINGLE_SLOTS = [
   { typeCode: "defaultProfileStyleProfileImage", label: "기본 프로필" },
   { typeCode: "mainviewStylePrimaryBackgroundImage", label: "메인 배경" },
   { typeCode: "passcodeBackgroundImage", label: "잠금화면 배경 이미지" },
+  // iOS 테마에만 쓰이는 이미지
+  { typeCode: "passcodeStyleKeypadPressedImage", label: "잠금 프레스 (iOS)" },
   { typeCode: "chatRoomBackgroundImage", label: "채팅방 배경" },
   { typeCode: "tabbarStyleBackgroundImage", label: "탭배경" },
 ] as const;
@@ -50,6 +52,8 @@ export interface AssetGroup {
   columns?: number;
   // compact: 썸네일 왼쪽 + 이름 / stack: 이름 위 + 이미지 아래
   variant: "compact" | "stack";
+  // compact에서 세로로 긴 배경 이미지면 true (썸네일을 세로로 길게 보여줌)
+  tall?: boolean;
   // 6칸 그리드에서 차지하는 칸 수 (2: 한 줄에 3개, 3: 한 줄에 2개)
   span: 2 | 3;
 }
@@ -57,6 +61,7 @@ export interface AssetGroup {
 export const ASSET_GROUPS: readonly AssetGroup[] = [
   { key: "profile", label: "기본 프로필", typeCodes: ["defaultProfileStyleProfileImage"], variant: "compact", span: 2 },
   { key: "passcodeBg", label: "잠금 배경", typeCodes: ["passcodeBackgroundImage"], variant: "compact", span: 2 },
+  { key: "keypadPressed", label: "잠금 프레스", typeCodes: ["passcodeStyleKeypadPressedImage"], variant: "compact", span: 2 },
   { key: "tabBg", label: "탭 배경", typeCodes: ["tabbarStyleBackgroundImage"], variant: "stack", span: 3 },
   {
     key: "bubble",
@@ -84,6 +89,6 @@ export const ASSET_GROUPS: readonly AssetGroup[] = [
     variant: "stack",
     span: 3,
   },
-  { key: "main", label: "메인 배경", typeCodes: ["mainviewStylePrimaryBackgroundImage"], variant: "compact", span: 3 },
-  { key: "chatBg", label: "채팅방 배경", typeCodes: ["chatRoomBackgroundImage"], variant: "compact", span: 3 },
+  { key: "main", label: "메인 배경", typeCodes: ["mainviewStylePrimaryBackgroundImage"], variant: "compact", tall: true, span: 3 },
+  { key: "chatBg", label: "채팅방 배경", typeCodes: ["chatRoomBackgroundImage"], variant: "compact", tall: true, span: 3 },
 ];

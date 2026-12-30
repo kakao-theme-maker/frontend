@@ -40,6 +40,7 @@ export default function PasscodeEditor() {
         <FieldRow>
           <ThemeColorChip section="passcode" field="keypadBGColor" label="키패드 배경" />
           <ThemeColorChip section="passcode" field="keypadTextColor" label="키패드 텍스트" />
+          <ThemeImageField section="passcode" field="keypadPressed" label="키패드 프레스 이미지 (iOS)" alt="키패드 프레스 이미지" />
         </FieldRow>
       </EditorSection>
     </div>
