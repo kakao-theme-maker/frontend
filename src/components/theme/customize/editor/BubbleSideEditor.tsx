@@ -15,6 +15,8 @@ interface BubbleSideEditorProps {
 export default function BubbleSideEditor({ side, title }: BubbleSideEditorProps) {
   const bubble = useThemeStore((state) => state.theme.bubble);
   const setBubble = useThemeStore((state) => state.setBubble);
+  const chatBGColor = useThemeStore((state) => state.theme.chat.bgColor);
+  const defaultBubble = useThemeStore.getInitialState().theme.bubble;
 
   // 이미지 1은 개별 말풍선, 이미지 2는 연속 그룹 말풍선 (각각 자기 여백 값을 가짐)
   const imageFields = [
@@ -32,10 +34,11 @@ export default function BubbleSideEditor({ side, title }: BubbleSideEditorProps)
             typeCode={typeCodeOf("bubble", imageKey)}
             label={`배경 이미지 ${index + 1} (${name})`}
             alt={`${title} 배경 이미지 ${index + 1}`}
-            value={bubble[imageKey]}
-            onChange={(value) => setBubble({ [imageKey]: value })}
-            insets={bubble[insetsKey]}
-            onInsetsChange={(value) => setBubble({ [insetsKey]: value })}
+            value={{ image: bubble[imageKey], insets: bubble[insetsKey] }}
+            defaultValue={{ image: defaultBubble[imageKey], insets: defaultBubble[insetsKey] }}
+            onChange={({ image, insets }) => setBubble({ [imageKey]: image, [insetsKey]: insets })}
+            textColor={bubble[textColorKey]}
+            backgroundColor={chatBGColor}
           />
         ))}
 

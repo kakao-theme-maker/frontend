@@ -89,18 +89,19 @@ const DEFAULT_INPUT: SimpleThemeConfig['input'] = {
   buttonFGColor: '#E86464',
 }
 
+// 기본 말풍선 이미지(80x70) 기준 px 값. 이미지 뒤의 두 값은 늘어나는 지점(가로, 세로), 여백은 위·왼쪽·아래·오른쪽 순서
 const DEFAULT_BUBBLE: SimpleThemeConfig['bubble'] = {
-  receive01: `${defaultBubbleReceive01} 17px 17px`,
-  receive02: `${defaultBubbleReceive02} 17px 17px`,
-  send01: `${defaultBubbleSend01} 22px 17px`,
-  send02: `${defaultBubbleSend02} 22px 17px`,
+  receive01: `${defaultBubbleReceive01} 44px 34px`,
+  receive02: `${defaultBubbleReceive02} 44px 34px`,
+  send01: `${defaultBubbleSend01} 34px 34px`,
+  send02: `${defaultBubbleSend02} 34px 34px`,
   receiveTextColor: '#4D4D4D',
   sendTextColor: '#FFFFFF',
   unreadCountColor: '#FF7F7F',
-  receiveEdgeInsets: '10px 17px 7px 11px',
-  receiveGroupEdgeInsets: '10px 17px 7px 11px',
-  sendEdgeInsets: '10px 11px 7px 17px',
-  sendGroupEdgeInsets: '10px 11px 7px 17px',
+  receiveEdgeInsets: '20px 34px 14px 22px',
+  receiveGroupEdgeInsets: '20px 34px 14px 22px',
+  sendEdgeInsets: '20px 22px 14px 34px',
+  sendGroupEdgeInsets: '20px 22px 14px 34px',
 }
 
 const DEFAULT_PASSCODE: SimpleThemeConfig['passcode'] = {
