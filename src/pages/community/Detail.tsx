@@ -6,6 +6,7 @@ import { Heart, MessageSquare, Bookmark } from "lucide-react";
 import defaultIcon from "@/assets/images/commonIcoTheme.png";
 import Avatar from "@/components/common/Avatar";
 import Button from "@/components/common/Button";
+import Card from "@/components/common/Card";
 import IconStat from "@/components/common/IconStat";
 import Input from "@/components/common/Input";
 import PageContainer from "@/components/common/PageContainer";
@@ -14,7 +15,7 @@ import QueryStatus from "@/components/common/QueryStatus";
 import CommentItem from "@/components/community/CommentItem";
 import PostDeleted from "@/components/community/PostDeleted";
 import ThemePostPreview from "@/components/community/ThemePostPreview";
-import ThemeSelectCard from "@/components/community/ThemeSelectedCard";
+import ThemeInfoCard from "@/components/community/ThemeInfoCard";
 import { useToggleFollow } from "@/hooks/useFollows";
 import useMe from "@/hooks/useMe";
 import { useDeletePost } from "@/hooks/useMyPosts";
@@ -24,7 +25,7 @@ import {
   useToggleBookmark, useToggleCommentLike, useToggleLike, useUpdateComment,
 } from "@/hooks/useThemeBoards";
 import { useTheme } from "@/hooks/useThemes";
-import { formatDate, formatMonthDay } from "@/utils/format";
+import { formatMonthDay } from "@/utils/format";
 
 // 커뮤니티 게시글 상세 페이지
 export default function Detail() {
@@ -92,119 +93,120 @@ export default function Detail() {
 
   return (
     <PageContainer>
-      {theme && <ThemePostPreview theme={theme} />}
+      <Card>
+        {theme && <ThemePostPreview theme={theme} />}
 
-      <PageTitle className="mt-8">{post.title}</PageTitle>
+        <PageTitle>{post.title}</PageTitle>
 
-      <div className="mt-6 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Avatar size="lg" src={post.profileImage || undefined} alt={post.userName} />
-          <div>
-            <p className="font-bold">{post.userName}</p>
-            <p className="text-sm text-slate-400">{formatMonthDay(post.createdAt)}</p>
+        <div className="mt-6 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Avatar size="lg" src={post.profileImage || undefined} alt={post.userName} />
+            <div>
+              <p className="font-bold">{post.userName}</p>
+              <p className="text-sm text-slate-400">{formatMonthDay(post.createdAt)}</p>
+            </div>
           </div>
+
+          {isMyPost && (
+            <div className="flex gap-2">
+              <Button size="lg" rounded="full" variant="outline" onClick={() => navigate(`/community/write?postId=${post.postId}`)}>
+                수정
+              </Button>
+              <Button size="lg" rounded="full" variant="outline" onClick={handleDeletePost} disabled={deletePost.isPending}>
+                삭제
+              </Button>
+            </div>
+          )}
+
+          {!isMyPost && (
+            <Button
+              size="lg"
+              rounded="full"
+              onClick={() => requireLogin(handleToggleFollow)}
+              disabled={toggleFollow.isPending}
+            >
+              {post.following ? "팔로잉" : "팔로우"}
+            </Button>
+          )}
         </div>
 
-        {isMyPost && (
-          <div className="flex gap-2">
-            <Button size="lg" rounded="full" variant="outline" onClick={() => navigate(`/community/write?postId=${post.postId}`)}>
-              수정
-            </Button>
-            <Button size="lg" rounded="full" variant="outline" onClick={handleDeletePost} disabled={deletePost.isPending}>
-              삭제
-            </Button>
+        <p className="mt-6 whitespace-pre-line text-slate-700">{post.content}</p>
+
+        {theme && (
+          <div className="mt-6">
+            <ThemeInfoCard
+              title={theme.themeName}
+              icon={theme.typeCodes.commonIcoTheme?.imageUrl || defaultIcon}
+            />
           </div>
         )}
 
-        {!isMyPost && (
-          <Button
-            size="lg"
-            rounded="full"
-            onClick={() => requireLogin(handleToggleFollow)}
-            disabled={toggleFollow.isPending}
-          >
-            {post.following ? "팔로잉" : "팔로우"}
-          </Button>
-        )}
-      </div>
+        <div className="mt-8 flex items-center justify-between border-y border-slate-200 py-4">
+          <div className="flex items-center gap-4 text-slate-600">
+            <button
+              type="button"
+              onClick={() => requireLogin(() => toggleLike.mutate(post.liked))}
+              disabled={toggleLike.isPending}
+              aria-label={post.liked ? "좋아요 취소" : "좋아요"}
+              className={post.liked ? "text-primary" : "text-slate-600"}
+            >
+              <IconStat icon={Heart} size={20}>{post.prefers}</IconStat>
+            </button>
+            <IconStat icon={MessageSquare} size={20}>{post.comments}</IconStat>
+          </div>
 
-      <p className="mt-6 whitespace-pre-line text-slate-700">{post.content}</p>
-
-      {theme && (
-        <div className="mt-6 max-w-xs">
-          <ThemeSelectCard
-            title={theme.themeName}
-            date={formatDate(post.createdAt)}
-            image={post.previewImageUrl[0] || defaultIcon}
-          />
-        </div>
-      )}
-
-      <div className="mt-8 flex items-center justify-between border-y border-slate-200 py-4">
-        <div className="flex items-center gap-4 text-slate-600">
           <button
             type="button"
-            onClick={() => requireLogin(() => toggleLike.mutate(post.liked))}
-            disabled={toggleLike.isPending}
-            aria-label={post.liked ? "좋아요 취소" : "좋아요"}
-            className={post.liked ? "text-primary" : "text-slate-600"}
+            onClick={() => requireLogin(() => toggleBookmark.mutate(post.bookmarked))}
+            disabled={toggleBookmark.isPending}
+            aria-label={post.bookmarked ? "북마크 취소" : "북마크"}
           >
-            <IconStat icon={Heart} size={20}>{post.prefers}</IconStat>
+            <IconStat
+              icon={Bookmark}
+              size={20}
+              className={post.bookmarked ? "text-primary" : "text-slate-600"}
+            />
           </button>
-          <IconStat icon={MessageSquare} size={20}>{post.comments}</IconStat>
         </div>
 
-        <button
-          type="button"
-          onClick={() => requireLogin(() => toggleBookmark.mutate(post.bookmarked))}
-          disabled={toggleBookmark.isPending}
-          aria-label={post.bookmarked ? "북마크 취소" : "북마크"}
-        >
-          <IconStat
-            icon={Bookmark}
-            size={20}
-            className={post.bookmarked ? "text-primary" : "text-slate-600"}
+        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-primary-soft/50 px-5 py-3">
+          <Input
+            value={comment}
+            onChange={(event) => setComment(event.target.value)}
+            placeholder="댓글을 입력해주세요."
+            variant="bare"
+            className="flex-1"
           />
-        </button>
-      </div>
+          <Button
+            rounded="lg"
+            onClick={handleSubmitComment}
+            disabled={createComment.isPending || comment.trim() === ""}
+            className="shrink-0"
+          >
+            등록
+          </Button>
+        </div>
 
-      <div className="mt-4 flex items-center gap-3 rounded-2xl bg-slate-50 px-5 py-3">
-        <Input
-          value={comment}
-          onChange={(event) => setComment(event.target.value)}
-          placeholder="댓글을 입력해주세요."
-          variant="bare"
-          className="flex-1"
-        />
-        <Button
-          rounded="lg"
-          onClick={handleSubmitComment}
-          disabled={createComment.isPending || comment.trim() === ""}
-          className="shrink-0"
-        >
-          등록
-        </Button>
-      </div>
-
-      <div className="mt-2 divide-y divide-slate-100">
-        {comments.map((commentItem) => (
-          <CommentItem
-            key={commentItem.commentId}
-            name={commentItem.userName}
-            date={formatMonthDay(commentItem.createdAt)}
-            content={commentItem.content}
-            profileImage={commentItem.profileImageUrl || undefined}
-            isOwner={me?.userEmail === commentItem.userEmail}
-            likeCount={commentItem.likeCount}
-            liked={commentItem.isLiked}
-            onToggleLike={() =>
-              requireLogin(() => toggleCommentLike.mutate({ commentId: commentItem.commentId, liked: commentItem.isLiked }))
-            }
-            onEdit={(content) => updateComment.mutate({ commentId: commentItem.commentId, content })}
-            onDelete={() => deleteComment.mutate(commentItem.commentId)}
-          />
-        ))}
-      </div>
+        <div className="mt-2 divide-y divide-slate-100">
+          {comments.map((commentItem) => (
+            <CommentItem
+              key={commentItem.commentId}
+              name={commentItem.userName}
+              date={formatMonthDay(commentItem.createdAt)}
+              content={commentItem.content}
+              profileImage={commentItem.profileImageUrl || undefined}
+              isOwner={me?.userEmail === commentItem.userEmail}
+              likeCount={commentItem.likeCount}
+              liked={commentItem.isLiked}
+              onToggleLike={() =>
+                requireLogin(() => toggleCommentLike.mutate({ commentId: commentItem.commentId, liked: commentItem.isLiked }))
+              }
+              onEdit={(content) => updateComment.mutate({ commentId: commentItem.commentId, content })}
+              onDelete={() => deleteComment.mutate(commentItem.commentId)}
+            />
+          ))}
+        </div>
+      </Card>
     </PageContainer>
   );
 }

@@ -1,7 +1,6 @@
 // src/components/community/ThemePostPreview.tsx
 import { useEffect } from "react";
 import type { ThemeDetailResponse } from "@/api/types";
-import Card from "@/components/common/Card";
 import PreviewFrame from "@/components/theme/customize/PreviewFrame";
 import { getTab, type TabKey } from "@/config/customizeTabs";
 import { useThemeStore } from "@/store/customizeStore";
@@ -27,15 +26,18 @@ export default function ThemePostPreview({ theme }: ThemePostPreviewProps) {
   }, [theme, applyServerTheme, resetTheme]);
 
   return (
-    <Card className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+    <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
       {PREVIEW_TABS.map((key) => {
         const { label, Screen } = getTab(key);
         return (
           <div key={key} role="img" aria-label={`${label} 미리보기`} className="min-w-0">
-            <PreviewFrame Screen={Screen} />
+            {/* 미리보기 속 버튼은 동작하지 않으므로 클릭·Tab 포커스를 막음 */}
+            <div inert>
+              <PreviewFrame Screen={Screen} />
+            </div>
           </div>
         );
       })}
-    </Card>
+    </div>
   );
 }
