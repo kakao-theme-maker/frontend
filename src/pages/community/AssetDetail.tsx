@@ -201,7 +201,7 @@ export default function AssetDetail() {
           </button>
         </div>
 
-        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-slate-50 px-5 py-3">
+        <div className="mt-4 flex items-center gap-3 rounded-2xl bg-primary-soft/50 px-5 py-3">
           <Input
             value={comment}
             onChange={(event) => setComment(event.target.value)}
