@@ -89,7 +89,7 @@ export default function Detail() {
 
   return (
     <PageContainer>
-      {post.previewImageUrl.length > 0 && <ThemePostPreview images={post.previewImageUrl} />}
+      {theme && <ThemePostPreview theme={theme} />}
 
       <PageTitle className="mt-8">{post.title}</PageTitle>
 
